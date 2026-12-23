@@ -4926,7 +4926,7 @@ function geoRock(d0, d1, off, w, h){
     const top = h * (0.35 + 0.65 * end) * (0.82 + 0.3 * fbm(t * 5 + d0, 1.7, 2) + 0.18 * Math.sin(t * 9 + 1));
     for (let j = 0; j <= NR; j++){
       const a = Math.PI * j / NR, ca = -Math.cos(a), sa = Math.sin(a), X = Math.sign(ca) * Math.pow(Math.abs(ca), 0.45), Y = Math.pow(sa, 0.5);
-      let y = -3 + (top + 3) * Y, o = off + w / 2 + X * w / 2 * (0.3 + 0.7 * end) * (1 - 0.28 * Math.max(0, Y - 0.4));
+      let y = -16 * (1 - Math.min(1, j / 2, (NR - j) / 2)) + top * Y, o = off + w / 2 + X * w / 2 * (0.3 + 0.7 * end) * (1 - 0.28 * Math.max(0, Y - 0.4));
       const n = fbm((d0 + len * t) * 0.32, y * 0.3 + j * 0.02, 3), n2 = fbm((d0 + len * t) * 0.9, y * 0.8 + X * 2, 2);
       o += (n * 1.5 + n2 * 0.5) * (X < 0 ? 0.6 : 1); y += (n2 * 0.9 + n * 0.8) * sa; o = Math.max(off - 0.3, o);
       p.push(A.x + A.rx * o, A.y + y, A.z + A.rz * o); u.push(0, 0); const st = 0.36 + 0.2 * clamp(0.5 + n * 1.4, 0, 1) - 0.08 * clamp(n2 * 2, 0, 1); c.push(st * 1.05, st, st * 0.92);
@@ -4946,11 +4946,8 @@ function g3CliffMat(){                                           // penya: textu
       varying vec3 vRP; varying vec3 vRN; uniform sampler2D tR;
       vec3 rockAt(float s){ vec3 w = pow(abs(normalize(vRN)), vec3(5.0)); w /= w.x + w.y + w.z; return texture2D(tR, vRP.zy / s).rgb * w.x + texture2D(tR, vRP.xz / s).rgb * w.y + texture2D(tR, vRP.xy / s).rgb * w.z; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      vec3 rA = rockAt(9.0), rB = rockAt(3.1), rC = rockAt(31.0); float rL = rA.g * 1.0 + rB.g * 0.35;
-      diffuseColor.rgb = rA * (0.72 + 0.6 * rB.g) * (0.55 + 0.85 * rC) * 1.5 * clamp(dot(diffuseColor.rgb, vec3(1.0)), 0.5, 1.5);`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1);
-        vec3 gr = sign(dt) * (dFdx(rL) * r1 + dFdy(rL) * r2) * 0.55; normal = normalize(abs(dt) * normal + gr); }`); };
+      vec3 rA = rockAt(9.0), rB = rockAt(3.1), rC = rockAt(31.0);
+      diffuseColor.rgb = rA * (0.72 + 0.6 * rB.g) * (0.55 + 0.85 * rC) * 1.5 * clamp(dot(diffuseColor.rgb, vec3(1.0)), 0.5, 1.5);`); };
   return M.cliff;
 }
 function geoMarks(rt, grp){
@@ -5677,7 +5674,7 @@ function g3BuildChunk(ix, iz){
       else if (cv === 6){ if (a < 0.2) sp = t < 0.75 ? 2 : 1; }
       else if (a < 0.4){ sp = t < 0.42 ? 1 : t < 0.68 ? 2 : t < 0.78 ? 0 : t < 0.9 ? 6 : 3; k = sp === 2 ? 0.35 + b * 1.1 : sp === 0 ? s * 0.75 : s; }
       if (cv !== 5 && cv !== 4 && dist > 9 && h2(gx * 5.3, gz * 2.9) < (slope > 0.55 ? 0.16 : 0.03) * (cv === 1 ? 0.5 : 1.3) + Math.max(0, n) * 0.12){   // aflorament
-        const kr = 1.2 + 3 * t * t; put(2, px + 1.5, pz - 1.2, kr, a * 90, tone * 1.1); T[T.length - 6] -= (0.25 + Math.min(0.6, slope * 0.5)) * kr; }
+        const kr = 1.2 + 3 * t * t; if (geoCliffAt(GG, px, pz).inf < 0.45){ put(2, px + 1.5, pz - 1.2, kr, a * 90, tone * 1.1); T[T.length - 6] -= (0.25 + Math.min(0.6, slope * 0.5)) * kr; } }
       if (sp >= 0){ put(sp, px, pz, k, ry, tone); if (sp === 2) T[T.length - 6] -= Math.min(0.7, slope * 0.75) * k; }
     }
   } else {
