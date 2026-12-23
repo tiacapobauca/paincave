@@ -501,7 +501,8 @@
   </details>
 
   </details>
-  <p class="ver">PainCave ERG · versió 4</p>
+  <p class="ver">PainCave ERG · versió 5</p>
+  <p class="ver">Carreteres: © OpenStreetMap contributors, Overture Maps Foundation (ODbL) · Relleu: Copernicus DEM © DLR/Airbus, ESA · Sòl i color: ESA WorldCover 2021, dades Copernicus Sentinel modificades (CC BY 4.0)</p>
 </section>
 
 <!-- ============ EDITOR ============ -->
@@ -2370,7 +2371,7 @@ function circuitRoute(plan){
 function decorateRoute(rt, r){
   const nb = Math.ceil(rt.len / 100) + 1;
   rt.bio = new Array(nb); rt.sea = new Int8Array(nb);
-  rt.builtin = !!r.builtin; rt.id = r.id || null;
+  rt.builtin = !!r.builtin; rt.id = r.id || null; rt.geo = r.geo || null; rt.marks = r.marks || null;
   for (let i = 0; i < nb; i++){
     const d = i * 100 + 50;
     if (r.zones){
@@ -2479,6 +2480,19 @@ function syncDraftUi(){
 }
 
 const SERRA = circuitRoute();
+/* ================================================================
+   CARRETERES REALS DE MALLORCA (generades amb roads/)
+   Traçat: © OpenStreetMap (ODbL) via Overture Maps · altituds: Copernicus DEM GLO-30
+   p: punts cada 10 m (lat, lon, altitud) en diferències, codificats com les «polylines» de Google
+   ================================================================ */
+const MCA_ROADS = [{"id":"mca-lluc","file":"lluc","name":"Caimari – Lluc","place":"Coll de sa Batalla · Ma-2130","desc":"El port més popular de la Serra: de Caimari al coll de sa Batalla entre marges, oliveres i alzines, i baixada fins al santuari de Lluc","marks":[[1055,"CAIMARI"],[8335,"COLL DE SA BATALLA"],[10570,"SANTUARI DE LLUC"]],"p":"sakzjAwlcpD{gBeD|AGeD|AGcD~AGeD|AGeD|AIeD|AGeD|AGcD|AGgDvAIgDxAGeDvAG}CpBIyCzBGyCzBIsC`CGkCtCI{BhDG{BhDIuBnDGkBzDIaB`EGcBbEIcB`EIcBbEGwAjEIqAnEGoApEIqAnEGoApEGqAnEGoApEGqAnEGiAtEGeAtEGgAvEGeAvEGeAtEGeAvEGsAlEGmBtDGkCtCGiCtCGiCtCIoClCGqChCIqChCGwC~BIuC~BK{CxBIcD`BKeD|AIcD|AKeD|AKeD|AMeD|AKkDbAMmDz@MoDz@MmDz@MsDXMsDVMsD?OuDIMsDKMsD[MsD[MqD]MsD[MoDo@MoDw@MqDo@KsDGMsDPKsDZMsD\\KoDj@KkDjAK{CrBMqChCKqCfCKsCfCKgDJMkBkDKhAgEMbDcBKbDcBMhDmAMjDiAKhDkAMjDkAMjDeAMpDi@MpDg@MpDi@OpDg@MzCcBMSqEOgD{@MsDJMkDx@OcDbBMmDv@OsD^MsDTOqDh@MiDlAOaDbBM}CnBO_DpBMcD|AOiDrAOgDpAOoDn@OsDXOsDEQuDOOsDUQmDy@OoDy@QmD{@QiDmAQiDqAQiDqAQiDqAQgDqAOgDuAQkD_AQqDZQqDj@QqDf@QqDf@QqDf@QqDf@OsDf@QqDf@OmDv@QqDd@OcC}BOd@uEOnCaCOnDq@OpDi@MpDi@OpDe@MpDg@MnDy@MlD{@MnDy@MnDu@KrD@MrDVKpDf@KpDf@KlD~@KjDfAKjDfAInDx@KnDCI~AiDIyAyDIeD{AGkDeAGmDeAGkDgAGkDeAGkDcAEqDo@EsD[CsDKEsD@CuDLCsDJCsDJAuDJCqD`@AmDz@AiDrAAgDrAAeD|AAeD|AAcD~AAeD|AAgDrACqDd@AsDd@CqDb@CqDd@CqDb@CqDp@EmDz@CcDbBEcD`BEcDbBGcD`BEaDbBGcD`BGgDxAGgDvAGeDxAIgDvAGcD~AIwCzBIcC~CI_CdDI_CbDI_CdDI}BdDK_CdDK_CdDK}BdDK_CdDM_CdDKcCzCMiDfAKsDXMsDPMsDPMsDTMsDZMmDv@MwC~BMoClCMmClCMqCjCKuC`CM_DjBKaDbBKcDbBMaDfBI_DlBKcD`BKiDrAIkD|@IqD@KmD}@IgDwAIcDcBIcD_BIgDuAGkDiAIqDKGkD`AImDbAGkDbAGgDvAGgDtAGkDfAIoDh@GuDBGsDCGuDCGsDFIsDXGkDx@G}ClBIuCdCIsCdCGsCdCIsCdCIsCdCIsCdCIsCdCKsCdCKuCdCKsCdCKsCdCKsCfCMsCdCOsCdCMoChCOaCbDOsBpDOcB`EQ}AfEQ}AfEQ{AfES}AfEQ}AfES}AfES}AfES{AfESaBdESwBnDSsCbCS}CpBU}CnBSaDfBQeD~ASaDdBSuC`CQkAnESFfFQl@`FQr@~EQr@~EQr@~EQ`@bFOVfFOWdFOmAnEO{AhEOcBbEMeB~DOeB~DMgB`EOyB`DMiDdAMoDYMsCcCMqCkCMoCkCMqCiCMoCkCOqCkCMwC{BM_DkBOqDSMqDl@OcDbBMcD`BOcDbBOcD`BOcDbBO_DhBOwC~BOsCdCM}BdDOcB`EO{AhEM{AfEO{AhEMgCzCM_DfBKoDv@MqDf@KqDf@KqDf@KqDf@IoDx@IyCrBIuAjEGm@`FGk@bFGs@~EEs@|EGgCpBEcCgCE_BeECyAkEEwBeDCaDaBCkDkACkDiACiDkAAkDkACiDkAAkDkAA{CqBAwAuDApAcEA~CkBAdDuA?jDoAAhDmA?hDmAAhDmA?hDoAAjDmA?hDmAAhDoAA`DgBA`DeBAxC{BAv@{EC^eFA\\gFC\\eFE\\eFCf@cFEt@}EE|AgEGrBqDE~BcDG`CcDIhCsCGjCuCIhCuCIjCuCIhCsCKjCuCKfCwCKhCyCMrCcCK~CkBMbCoCMFuEMkDg@MsDVMsDZOsDZMsDNMsDJMuDJOqD`@MqDn@MmDx@MoDl@KqCeBMHwEMrCaCKhDmAKhDmAMdD}AKbDaBKbDaBKlDeAKjDeAKrC}BIX{EKuBuCKqDNKmD`AKmDbAKqDd@KqDXKsDXKqDh@K}ChBKaC`DMwBlDKqC~BMcD}AM{CyBKyCyBMyCwBM}CqBMcDcBOcDaBMcDcBMcDcBMcDaBMgDwAOeDwAMgDwAMkDiAMqDRMmD~@MkDbAKmDbAMkDdAKmDbAKkDbAKmDbAKoDh@IsDTIuDIIqDe@GoDs@ImDy@GiDsAGgDuAEgDuAEgDsAGgDuAEiDuACgDsAEkDgAEoDw@CoDm@CqDm@EqDm@CoDk@CqDm@CqDk@CqDm@CoDm@CqDk@EqDe@CsDa@CeDwAC_DiBCuCcCCoCkCCiCwCEiCwCCiCwCEgCwCEiCwCEiCwCEiCuCEoCoCEmCmCGmCoCGmCoCEoCoCG{CqBIkDiAGkDcAGmDeAGkDeAImDcAGkDeAGkDeAImDeAGkDeAGkDcAGmDaAGmDaAGqD]GsD?EsD\\GkDfAEkDdAEmDv@EsD^EqDk@EkDaAE_DkBCeC}CEaC_DEaCaDEaCcDE_CcDEaCcDE_CeDE}BgDE}BgDG}BgDG}BeDG}BgDI}BgDGcC}CIiCwCIqCiCIyCuBKgDuAIgDwAKsD[KuD@KmD`@KgDvAKgDxAKgDvAIgDvAKgDtAKgDtAIgDtAKgDtAIgDtAIgDvAGgDtAIgDtAGgDtAGgDtAEgDtAGkDjACkDfAEoDt@CoDl@CsD`@AsDTAsDJAsDG?uDG?sDG?oDo@@qDs@@oDu@BiDmABiDqABcD_BB_DkBD_DkBByCwBDoCmCDoCmCFkCsCD_CeDDcB_EDyAiEDyAkEDyAiEByAkEDyAiEByAiEByAkEByAiE@yAkE@uAkE@wAmE?uAkE?wAkE?uAmEAwAkEAuAmEAwAkEAuAmECaBcECaBcECmCgCEqDUEsDVCsDVEsDZGsDZEqD\\EqDf@GkDhAE{CrBG{BhDGaBdEG}AfEG{AfEGcB`EGgB~DIeB~DGgB~DGmBxDIoBtDGuBpDIqChCIqCfCIsCfCIwCzBG}CpBKgDrAIeDcAIyC{BIuCaCKuCcCI_DeBKoDm@KsDMKuDCMsDCKsDAMsDZMoDp@MkDhAMiDpAMiDpAOiDhAMkDjAOiDjAMqDn@OoDp@OoDp@OqDt@OkD`AOmD`AOkDbAOkDjAOkDhAQ}CbBOe@vEOhCrCOnD^OnDy@OjDaAMlDaAOlDaAOlDaAMjDaAMlDaAMlDaAOlDaAKlDaAMlD{@MdDd@MIlEKyCrBKiDrAMgDpAKiDpAIgDrAKgDxAIcD~AKeD|AIcD~AIeD~AIoDr@GqD^IsD?IuDCGsDWIsDWGsD[IqDLIaChCGbAjEIdDbAIrDGIrDWIrDWIrDYIrD[KrD]IpD]KrD]IvCrBKq@bEIyCtBKaDhBIaDhBK_DhBIaDfBIaDhBK_DhBIaDhBIiDpAIoD`@IuDDIsD?IsD@IuDDIqD\\I_D~AIyBjDImBzDK?tEItCjBIpDQKnDo@IpDs@KnDu@KlDw@KjDiAIjDkAKjDiAKhDiAKlDaAIzC~AK[nEK}CjBIcDdBKaDbBIcD`BKmCpCIwBlDIeCzCIqCfCIeD|AIiDjAIkDhAIoDx@KmDx@IkDjAIeDvAIkCpCI_CfDI{BhDK{BhDI{BhDIyBhDI{BjDIaC`DIcC~CIkCpCIcDbBImD|@GqD?IsDYIsD[IsDYIsDOGqD^IgDpAI{CtBG}B`DIaBbEIaBdEGaBbEIaBdEG{AfEGwAjEGwAjEGyAjEGwAjEGwAhEEyAjEGwAjEEwAjEEyAjEEyAhEGwAjEEyAjEEwAhEEyAjEEyAjEEiArEG}@xEEu@~EEQfFGQhFEQfFGSfFGOhFEMfFGOhFGOfFGOfFG_@dFEe@dFGk@`FG}@zEE}@zEGgArEEkAtEGy@xEEOfFEZfFGdAtEEhArEEjAtEEjApEElArEE~@xEEEzEEqCtBEuDJEsDJEsDUCsD_@E}CkBCwCaCC_DgBCsD?CuDLCqDf@AqDf@AqDd@AqDf@AqDj@?qDj@?oDn@?qDn@@qDh@@qDb@@sDb@@qD`@BqDd@BqDn@DmDz@D}CDDeB_EDgB_EFqBuDFuBoDFwBoDFwBoDFuBoDHwBmDH{BkDHoCiCHwC_CHwC}BHwC_CHwC}BHuC_CHwC}BHoBuDHqAmEHcAwEHe@cFFe@eFHc@cFHe@cFHe@eFJy@{EHgAuEH}AgEH}AgEH}AgEH}AgEH_BeEH}AeEH_BeEHuAmEHsAoEFqAmEHu@_FHg@aFFi@cFHg@cFH_@eFF_@eFH_@eFH_@eFFa@eFHc@eFHc@cFHc@eFJc@cFHe@eFJc@cFJe@cFJc@eFL]eFL]gFL]eFL]eFN]eFNc@eFNe@cFNi@cFPi@aFNi@cFPs@_FPqAmEPiB{DRiCqCPiDoAPoDi@PqDb@P_DlBPcCzCP_BdENoAnENaAxENaAxENg@bFLi@`FLi@bFJk@bFJq@~EJm@`FHm@`FHk@`FFm@`FFk@bFFk@`FDm@`FDk@`FBw@|EBiAtEBeB~D@aC~C@{CpB@iDlA@kDlA?qDb@?iDjA?sBfD?kAtE?u@|E?w@|E?u@~E?w@|E?u@|E?u@~E@u@|E?}@zE@yAfE@eCxC@sDVBqD]BqDq@BoDq@DqDc@DsDa@FqDg@FqDg@FqDg@HqDg@HsDSHsDCJuDCLsDIJuDILsDGLsDINuDGLsDINuDGNsDCNsDNNeDrANgCtCNaCbDP_CbDNkCpCNaDfBPqDPNsDONqDc@PqDi@NqDg@NqDm@LoDo@NkCqANiBzDLcAvEL_AxEL}@zEJ_AxEJ_AzEJ_AxEJ_AzEJ}@xEH_AxEH_AzEH_AxEH_AzEH}@xEF_AxEH_AzEFaAxEFaAxEHaAxEFaAvEFaAxEF_AxEH}@zEF}@zEF}@zEF}@xEF}@zEH_AzEFu@|EFi@bFHi@`FFa@dFFa@dFFa@dFFa@dFH_@dFFa@bFDa@dFF]fFF[dFD[fFD[dFDSfFDGhFDd@~EBpApEBnAnEBpAnE@xAjEBbB`E@dB`E?bB~D@dB`E?bB`E?dB`EAdB`E?bB`EA`BdE?xAfEAzAhEAzAhEAzAhECxAhEAzAhEAzAhEAlApEC~@xEA"},{"id":"mca-calobra","file":"calobra","name":"Sa Calobra","place":"Coll dels Reis · Ma-2141","desc":"El port més famós de Mallorca: del port de sa Calobra al coll dels Reis, 26 revolts i el nus de sa Corbata","marks":[[9020,"NUS DE SA CORBATA"],[9720,"COLL DELS REIS"]],"p":"cgc_kAmdyiDoZjBzDSlBxDUrBpDSpBtDSpBtDUrBrDSrBrDSnBvDUrCdCSrCdCSrCdCSjCtCShCvCQfCvCSbC~CQjCpCOrCfCQvC|BOfDvAOfDnAOnDx@MnDv@MpDd@MpDd@KrDZKrDTKrDRKrDTIrDZKlDz@IjDjAIbD~AI`DdBI|CtBInCjCIbC|CIxBlDIbB`EK`AxEKh@`FIZfFKVfFMVfFKVfFMZdFM`@dFMn@`FMz@zEO~@zEOfAtEMhArEOjAtEOjArEOfAtEQ~@zEO|@zEOt@|EOv@~EOnAlEOtCzBOjDYOzBgDMvAkEOx@}EMp@_FMn@aFMp@_FMp@aFMp@_FMjAsEKfB_EKtBoDKtCcCMfDqAKpDQKrDVKrDTKrDTKtDTKrDPKrDLMrDCMrDa@KhDkAMnCgCMrAmEOr@_FMr@_FOtAiEOdDiAOlD~@Q|ClBO|BdDQhB|DQfB~DQ|BdDQ`DdBQnDl@QrDNQtD?QrDJQrDXQpDd@OrD`@QrDDOrDGQrD_@OlDy@OnDy@OpDk@MpDk@OpDi@MpDa@OrDIMtD?MrDFMtDFMrDKMjD_AMdD_BKzCsBMzCwBMxCwBKnCoCMrBoDKbBcEK`BcEKbBcEMnBuDKfCyCKtCaCKvC_CKtCaCKxC}BKvC}BKvC{BK|CsBIzCsBK|CsBIvC}BInCmCInCkCInCoCGhCuCIdC}CGtBoDEdBaEGpAmEEbAyEE|@{ECfB}DChCuCChCwCApBsDCjAqEAf@eF?DgFAOiF?i@aF?q@aF?iByD?aDaB?iDqA@oDm@?qDi@?qDi@?qDi@?qDk@?qDi@?sDa@AsDM?sDFAsDHCuDNAsDPCsDNEsDNCsDREsDVEsDTEsDZGsDZGsDZIsD\\GqDZIsDZIsD\\IsDNKsDLIuDJKqDXKoDv@KiDpAKgDtAKmDx@KsDPKuD?KsDIKsDIKuDKKsDIKsDIIuDIKsDAKsDTKoDt@IoDr@KsDLKsDQKsDg@MqDg@KqDg@KsDQMsD@MsD^MsDZMsDVOsDVOsDBOsDQOqD]QqDs@OmDy@QmD_AQeDyAQyC{BQmCoCS{CwBQ{CqBSoCiCQgDuASmD}@QmD}@SoD}@SqDg@QqDe@SqDe@SqDg@SqDi@SaDeBSeD}AS}CqBSqCkCScC}CU{BiDS}AcEUPaFSjCcCUlDb@SvC|BUbD|AUnDGS`C{CUJaFSuBkDUkCsCSyBiDUwAkESsAoESsAoESsAoESqAmEQsAoESsAoEQsAoEQsAmEQqAqEQcAwEQq@_FOc@eFQUgFO@iFOJiFOr@}EM`BcEOrBqDMzBkDMvBoDM~AaEKx@}EM^eFKGiFKIiFKIiFKKgFKIiFIIiFKKiFIIiFIAgFId@cFItAkEIpBsDIlCqCG`DeBGnDq@GtDMGrDNErDPGrDPErDPEtDPErDPErDPErDVErDXEpD^CrDd@ElDz@E~ChBEbC~CEdAtEC^bFEThFEh@`FEpBlDEjDv@GlDq@EfDyAGdDwAEfDyAGfDyAIdDwAG`DkBIhCqCI|BgDIzBiDKzBiDIzBiDM|BiDK`CcDM~BcDM`CaDMhCwCOjCsCOpCgCOxC}BQ`DgBOdDyAQfDuAQfDuAQhDuAQfDuAQfDuAQfDuAQhDoAQlD{@QrD_@QrDOQrDGOrDNQpDf@OpDn@OpDl@OpDZOtDBOpD[OrDg@MpDg@OpDi@OpDg@MpDi@OpDg@MpDi@MpDg@OpDi@MpDi@MpDg@OnDo@MlD_AOfDwAM|CoBMzCuBO`DiBO`DgBM`DgBOfDuAOhDmAMjDiAOjDgAOjDgAOjDgAOjDgAOjDgAOjDgAMjDgAOhDsAO|CoBOxC{BOxCyBO|CqBOdD{AOnDs@OrDGOrD^QpD`@OrD`@OpD^OrD`@QpD`@OrDZQrDEQrDWQrD[QrD[QrD[QpD]SrD[QrD[SrD[SpD]SrD[UrD[SrD[UrD[UpD]UrD[UrD[UrD[UpD]WtD?UpDb@WlDx@WjDlAUhDnAWhDnAUdDxAWfDxAUbD|AWnCnCU~A~DUZbFUg@`FSwAlEUuAjESwAlESuAjESwAlEQuAjEQwAlEQwAlEQuAjEOwAlEOuAjEOwAlEMuAjEOwAlEMuAjEKcBbEMyBhDK{CrBIcDbBKaDbBIcD`BIcDbBG_DnBGuC~BGmCnCGkCrCEkCtCEkCrCEkCrCCkCrCEiCvCC{AdEAKfFC`@bFAb@dFCd@dFAj@`FAxAhEAzBfDAvCxBCnDt@ArDHAtDJCrDBCpDa@CjDgACjDgACjDiAEjDiACjDiAEjDiAEfDqAGbCyCEbAwEGb@cFGd@eFIb@eFGd@cFIb@eFIn@_FI`AyEInAqEIhB}DIfCuCKbD_BIhDqAIjDcAKrD[IlDj@K`DhBIxCxBKzCvBIxCxBKxCxBKfDtAIpDn@KpD\\MrDDKrDa@MpDk@KnDk@MpDi@OpDk@MpDi@OpDk@OpDk@QpDi@OpDk@QpDi@QnDk@SpDi@QnD}@SjDaAShDoAUfDuAShDuAUfDsAS~CkBU|AaEUXeFUDiFURgFWf@cFU|@{EUdB_EStC}BUnDm@UpD\\S`DhBUvC|BSvC|BSvC~BSvC|BQvC|BSvC|BQtCbCQlCnCQtBnDO~AdEQvAlEOvAjEOtAlEMvAlEOtAjEMvAlEOvAjEMtAlEMvAjEKrAlEMrAnEMfAtEKl@`FMdArEKhDTK|@kEKeAwEKmAqEKgAuEIeAwEIgAwEIkAqEImAsEIkAsEGkAsEImAsEGkAsEGmAsEGkAsEGkAsEEiAuEGiAuEEaAyEEcAwEEoAqEE_BeECqBuDE{BiDE{BkDE{BiDC{BiDEyBiDE{BkDEcC_DEuCcCGeDyAEgDsAGgDyAGsCcCI{AeEI{@}EIu@}EIw@_FK[eFKdAoEKfDu@MnC`CKvAlEMjArEOhAtEMnApEOvAjEOtCpBQnBuCOaAsEQ_BeEOeAwEQy@}EQy@}EQy@{EQ{@}EQg@cFQQgFSIiFQKiFQSgFSYgFQ]eFQk@cFS_AyEQwAkESaAuEQvAmDQpCnBSjArEQlArEQfAtEQ~@xEQr@~EOh@bFQh@bFOh@bFOn@~EOpC`BO|AoDO[eFMc@eFMe@cFMk@cFMeAuEMuAmEKwAmEKsAmEKeAwEKy@}EKq@_FIc@eFKc@cFIe@eFIc@cFKe@eFIc@eFIe@cFIc@eFIYeFILiFIXgFILgFISgFKiAsEIqBsDIaCaDIoCoCKsCcCIyCyBKgD{AKkDeAKkDcAMmDcAKkDeAMmDaAMmDaAMiDoAOaDgBOyBgDOs@}EOYgFOWgFOUgFQ]gFOc@cFQi@cFQo@aFQq@_FOeAwEQiB{DQcC_DQeC}CQcC}CQcC_DQcB_EQUeFQjAqEQvBmDQvCyBQjDiAQpDa@QrDRQ|ClBOtAfEQ@fFOg@bFOUdFMnAfEMfD|@MfCiCKZeFKLgFKNiFIRgFI^eFIh@cFGv@}EEhAuEE`BaEEvBoDCnBuDERaFAkBqDCeDwAAsDMAsD`@?qDj@AoDn@?mD|@AoD|@?kD`A?iDpAAeD~A?}CnB?wC~BAkCpC?_CbDAmBxDAsAlEAiAtECgAtECgAvECgAtECgAtEEgAvEEiAtEGeAtEGgAvEGeAvEIiArEImBtDKkDPIwA}DKb@cFM`AyEK`AyEM~@yEM`AyEO`AyEM`AyEO`AyEO~@yEQ`AyEO`AyEQ`AyEQ`AyES`AyESdAwEQnAqES|AeEUfBaESjByDSrBsDU|BeDUfCyCSvC_CU`DeBUdD}AUfDsASnDw@UnDu@UjDeAUfDuAUdD}AU`DiBU~CiBW`DiBU`DiBUhDiAWpD\\UlClCUtBpDWrBpDUtBpDWtBnDU`CbDWpCfCWxCvBU|CtBW`DbBWlD|@WpD\\YjDaAW|CsBWbD_BWlDd@W|A~DWKdFYqBnDWcC~CWgCxCUgAhEW~BbCWfDkAUlCqCW`CaDUvBmDUfB_EWvAkEUdAuEUr@aFUj@aFUj@cFUfAsEUzCiBUnDd@UbBxDUOdFUsAlEUuAlEUsAnEUsAlEUoApEUqApEUuAlEUsAlESp@fEUhDUSpBsDSfBaEQdB_ESdBaEOdB_EQjB{DOzBkDOlCmCO~CkBM~CkBK|A_EMEeFK}AgEI_BeEKiAsEI}@{EG}@{EIwAiEGyCmBEsDBGsDd@EqDh@GqDh@EqDh@EoDh@EqDh@EqDj@CsDEEoCcCEk@_FCGgFEn@_FCrAmEExAkECz@yEEs@wECcDaBEiDiAEoD{@CqDWEuDCEsDXEmDx@EmD`AGmD`AGkD`AGmD`AGmD`AGmD`AImD|@IoDn@IsDNIsDa@IeDyAKyC{BKcC}CIkCuCKsCeCKgDoAKsDc@KmDl@KgCvCKg@~EKv@zEK`C|CKhDjAKrDQK`DcBMhCuCK|BeDMxBmDKzBiDMxBkDMdC}CMxCyBOhDgAMnDu@OpDu@MnDs@OnDo@OpDo@OnDq@OpDo@QnDu@OnDu@QlDu@QnDw@SpDo@QnDo@SpDs@SlD{@SjDcAUjDmAUhDkAUjDmAUhDmAWhDkAUjDmAWhDkAWjDmAWjDeAWlDw@WrDg@WpDa@WrDMWtD@WrDFUrDTWrDAUpDi@SfDsAS~CoBSxCyBQvC_CQvC}BOvC_CMvC}BMxCyBK|CoBK`DkBIbDaBGbD_BEdD}AEdDwACpDs@ArDCA"},{"id":"mca-puigmajor","file":"puigmajor","name":"Puig Major des de Sóller","place":"Ma-10","desc":"El port més llarg de l’illa: de Sóller al túnel de Monnàber, amb la vall i la mar al darrere","marks":[[13255,"TÚNEL DE MONNÀBER"]],"p":"uqb{jAgendDm_@gB|DIgB~DKoBtDKiCrCK_DlBKkDbAKsDJKsDUKqDc@KsDYMsDYKsDYKsD?KqDh@MkDbAKkDdAKkDfAKmDdAMmDz@KsDJKmDw@KkCoCKaBaEMa@cFKd@aFKzAeEKfCuCKlDy@KrD?KtDRIrDRKrDRKrDPIrDDKtDGIpDc@KfDsAI|CoBInCmCKvBkDIbBcEKfAuEIn@aFKNeFIEiFKq@_FKw@}EIeAwEKcAwEIcAyEKcAwEKcAwEIcAyEKcAwEKcAwEIaAyEKcAwEK}@{EKi@aFKKgFKNgFKv@}EKhAsEMbBcEKpBsDKtBqDMtBqDKrBoDMtBqDKvBoDMpBuDKbBaEM|@{EMPeFKWgFMiAqEKeBaEMmByDKkByDMmByDKkB{DKwAiEKw@}EKIgFKVeFIv@}EK|AeEIhCqCKhDqAIpD]ItDEIrDEIrDOIlDy@IdD}AI|CoBI|CsBIzCsBK|CuBIzCsBK|CsBKzCsBKtCcCKhCuCKdC}CMtBoDMrBsDMpBsDMpBuDOnBwDOpBuDOtBqDOdCyCOlCoCQnCoCOrCeCQrCeCQ~CmBOfDsAQpDWQrDXOhDnAQ`DfBO`DfBO`DdBOjDhAOnDp@OpDn@OpDd@MrDTMrDBMrDEKrDWMhDuAKvC{BKpCgCKbC}CIzBkDKxBkDIzAgEInAoEIXgFIJgFGBiFIBiFI@iFGBiFIBgFIBiFIAiFGAiFIUeFIy@{EIiB{DIwC}BIgDsAImD{@IqDs@IeDwAIgCwCIqBuDK}AgEI_AyEKUeFId@aFKpAmEKvBoDMfCwCKfCyCMhCuCKjCuCM~BcDOzBiDMjB{DOdAwEOt@}EOf@cFO^eFOZeFQBiFQWeFO{@{EQyAiEQ{BiDQaCaDQeC{CQiCuCQkCuCQoCkCQsCeCQ{CwBQaDcBQcDeBQaDeBOcDeBQaDcBOeD{AOgDuAOiDuAOgDwAOgDuAM}CmBMaC}CMsAkEM[cFKVeFKz@{EMbAwEIp@aFKDeFKKiFIgAuEIgAuEKeB_EIuBoDIcC}CGsCeCIsCeCGqCiCIoCkCGoCmCGoCkCGqCmCGoCiCG_CcDGqBuDE{AgEG{@}EGk@_FGWgFERgFG`@eFGz@{EIx@{EGv@_FIv@}EIf@aFI`@eFIVgFKVgFKVgFKRgFKPgFMPgFMRiFMPgFOPgFMPiFQPgFONgFQOiFQ{@yEQuBqDQeC{CSeC}CQuBmDSiAsESUeFS?iFS@iFSBiFUDiFSDgFUDiFS?iFUMiFSc@cFU_AyESsAmEUiB{DS_CeDSmCoCSyCyBSiDqASmDy@SsDYQsDHQqDl@QiDhAOeD|AQaDfBO_DhBM}CrBO}CpBM}CpBMyCxBMyCxBMwC~BKuC`CKuC`CKyC|BI_DfBKmD|@IsDAIoDy@I}CkBIiCwCIgB{DI_AyEIUgFGRgFI~@wEIbBcEGxBiDIbC_DIxBkDGpAmEIf@cFI@iFGs@{EI_BeEIqBsDIcCaDG}BgDIwBmDIeB_EGuAmEIkAsEIaAyEI}@{EI_AyEI}@{EI}@{EI}@{EI}@yEI}@{EIqAoEI{AgEKiB}DIyBkDIsCcCI{CuBIaDiBIgDuAIgDuAIkDiAIkDgAIyCyBIyBiDIsAkEIg@cFISgFIGgFIAiFI?iFIAiFIEiFIQgFKs@}EIeAwEKsAmEKyAkEMyAiEKyAkEMyAiEMyAkEMyAiEMwAkEMyAiEOyAkEOyAiEOyAkEOyAiEO{AgEQ}AiEO{AgEQ{AiEQaBcEQiB{DQ}BgDQoCmCQyCyBQaDcBQgDwASiDsAQgDuAQgDwASeDyAQgDyAQeDyAQgDyAQeDwAQiDqAQiDoAOiDoAQiDoAOgDsAQiDoAOqD_@OqDl@OuCvBOeB~DM_@~EOj@`FMdB~DMtC`CM|ClBKdD~AMdD|AKbD~AKdD|AKbDbBK`DdBKbDdBIxCtBKdCxCKxAhEIp@~EIb@bFKXfFIVfFKVfFIVfFIXdFKVfFIVfFKVfFIXfFIVdFIVfFKVfFIXfFIVfFIVdFGPhFIPfFIPfFIHhFGJhFIDfFGDhFI@hFG?hFIGhFGGhFIKfFIOhFIMfFIOhFIOfFIMhFKMfFKMhFKOfFKMhFMMfFKMhFMMfFMOhFO[dFOw@|EMyAhEOiBzDQoBtDOqBvDO{AfEQs@|EOBfFQVfFQ`@dFQ^dFQ^dFQ\\dFQ\\fFQZdFS\\dFQ\\fFQTdFSJhFQChFSSfFS_@dFQk@`FSo@`FQq@~ESo@`FQe@bFSJfFQ~@vEQrBpDQjCrCOnClCQrCfCOpChCOpChCMpCfCOpChCMrCfCMpChCKpChCKpCfCKpChCKrCfCInClCIjCrCI`C~CGxBlDIjBzDGjApEGr@~EG`@dFGNfFG@hFGWfFGu@|EGiAtEGyAhEGmBxDE}BdDGiCrCGyCzBE_DlBGiDhAGsD\\EsDDEsDWGoDo@EoD}@EiDiACkDiAEkDiAEiDkACkDmACiDkAEkDkACiDmAAkDiACmD}@CsD_@AsDKCsDIAuDIAsDIAsDGAuDGCsDGAuDEAsDGAsDGAuDGAsDGAsDECuDGAsDGCuDEAsDGCsDGCuDECsDGCuDGCsDGCsDGEuDHCoDn@E}CnBEcC~CE_BbEE_AvEGk@bFEe@bFGg@bFGc@bFIe@dFGe@bFIk@`FIw@|EIsAlEK_C`DK_DdBKqDZKkDiAKoCiCKaBaEMm@_FKDgFMZgFM`@eFK`@cFMb@eFM^eFMVgFMFgFMMiFM_@eFMa@eFMc@cFOc@eFMc@cFM]gFMKgFOVeFMjAqEMzBeDO~CkBMjDgAMnD{@MlD}@MlD{@MnD}@MlD{@MlD{@MnD}@MlDy@MnDs@KrDa@MrDQKrDEMtDEKrDCKrDYMhDmAKnCgCMnBuDMbAwEM`@eFKXeFMTgFOVgFMTgFMTgFOTgFOVgFOTgFOTgFOTgFOTgFQRgFONiFQDgFOOiFQq@_FQoAoEQgB_EOmByDQmByDQmBwDOmByDQmByDQmBwDOoByDQmBwDOmByDOiB}DQeB_EO_BgEOyAgEOwAkEQwAmEOuAmEOuAkEOwAmEOuAkEQuAmEOcBaEOuBqDOoCiCOmD_AMsD?OiDfAMwC|BOgCxCMwBlDMmBvDKmBxDMmBzDKmBxDKkBxDIuBnDK{BhDIkCrCGwC|BIaDfBGkDdAGqDd@EsDFGsDSEqDs@CkDeAEkDiACiDkACkDkAAiDkACkDkAAiDkAAkDiAAgDwA?{CuBAyBgD?iAsE?[cF?ZeF?rAkE?zBiD?bC_D?dC{C@fCwC?fCyC?dC}C?xBkDAdB_E?dAyEAb@cF?NgFAHiFCHiFAFgFAHiFCFiFCHiFEFgFCHiFEFiFEHiFGFgFGFiFGHiFGFiFIHgFIFiFKFiFKHiFKFgFKFiFKHiFMFiFMHgFMFiFMFiFOHiFMFgFMFiFOHiFOFiFMHgFOFiFOFiFOLgFOd@eFOr@}EO|@{EO~@{EO~@yEO`AyEQx@{EOd@cFQEiFO_@eFQi@aFQm@aFOm@cFQi@aFQk@cFQk@aFQi@cFQk@aFOk@cFQi@aFQi@cFOk@aFOi@cFOi@aFOi@cFOk@aFOq@aFM_AyEMkAsEMqAoEMqAqEMqAoEKoAoEKqAqEKqAoEKqAoEKqAoEIqAqEIoAoEIqAoEIqAqEImAqEGaAyEGm@aFG[eFGKiFGBgFETgFE`@eFGb@eFEf@cFCd@cFEf@cFEd@cFCf@cFCf@cFCd@cFCf@eFCd@cFA\\eFAZeFAFiF?EiFASgF?g@cF@}@{E?iAsE@yAiE@iB{D@{BkDBiCuCBsCeCBwC}BBwC}BBwC_CBwC}BDwC}BBwC}BDwC_CDwC}BByC}BBwC}BDwC_CBwC}BBwC}B@wC_CBwC}B@wC}B@wC}B@wC_C?wC}B@wC}B?wC}BAwC_C?wC}BAwC}BAwC}BCwC_CCwC}BAwC}BEuCcCCiCuCCqBsDEcAuEEWeFE\\cFEfAuEG~AeEEjByDGpBwDInBuDGpBuDIpBuDGnBuDIpBuDKfB_EIxAiEKnAqEKhAuEKhAsEMfAuEKhAuEMfAuEKhAuEMfAuEMhAuEMfAuEMfAuEKhAuEMfAuEMfAuEM`AyEMl@aFKPgFMEiFMYeFMq@_FK}@{EMaAyEMcAwEMaAyEKcAyEMaAwEMaAyEKcAwEMaAyEKaAyEMcAwEKaAyEKcAyEMaAwEKaAyEKcAwEKgAuEKwAmEKiB{DKwBoDKwBoDIuBoDKwBoDIuBoDKwBoDIuBoDKsBsDIgB}DIwAkEKmAqEIiAuEKkAuEIiAsEKiAuEIiAsEKiAuEKiAuEKiAsEKiAuEKiAuEMiAsEKiAuEKqAoEMwAkEM}AgEKiB}DMiB{DMkB{DKmByDMkB{DMkByDKkB{DMkB{DKeB_EKuAmEMcAwEKw@}EKs@aFKq@_FKq@_FIq@_FKs@aFKq@_FIq@_FKq@_FIq@aFIs@_FIo@_FIq@aFIo@_FIk@cFIUeFGLgFIr@_FG`AyEGbAwEGbAwEIbAwEGbAyEGbAwEGbAwEGbAyEGbAwEGbAwEGbAyEGbAwEGbAwEGbAyEEbAwEGfAuEGjAsEGzAgEGzBkDGfCwCGhCuCElCqCGlCqCGjCqCGlCqCGjCqCG|BgDGbBaEI~@yEGt@}EIr@_FGr@_FIr@_FKr@_FIb@eFI`@cFKPiFKLgFM@iFKSgFMWgFKc@cFMi@cFOg@cFMi@cFMi@aFOa@eFMUgFOGiFOFgFOJiFOLiFONgFOLiFOLgFOLiFQLgFOJiFOFgFOKiFQWgFO[eFO]gFO]eFQ]eFO]eFO]gFO]eFQ]eFO]eFO]gFQ[eFOKiFQJgFQh@aFOv@}EQ~@{EQ|@yEOz@}EQn@_FQJgFOg@aFQ_BcEOmCkCOkDaAOsD?OkDdAO_C`DOeB`EM}AdEO}AfEM{AhEM}AfEM{AfEM}AhEM{AfEM{AfEKeB`EM{BfDKeDzAKqDNKmDu@KsCcCKgB}DKc@aFKVeFIlAqEIrBoDKjCsCIpCiCIpCiCKpCkCIpCeCIjCsCItBqDIpAoEKj@aFIHgFK?iFIAiFK?iFKAiFKAiFK?gFKAiFK?iFKAiFK?iFMAiFKAiFM?iFMAiFM?gFMAiFOAiFM@iFOBiFOFiFOHgFQb@eFOr@}EQ|@}EQnAoEQ|AeEQjB{DSvBmDQbC_DQlCmCSxC}BQ~CiBSfDuAQlDcAQlD{@QpDe@QrDCQrD^QnDt@QnDv@OdDvAOdD~AQbD~AOzCvBMxCvBOzCvBOxCvBMzCvBMzCvBOxCvBMzCvBMxCvBMzCvBMzCvBMxCxBMzCvBMxCvBMzCvBMzCtBO|CrBMhDjAMpDHOlDy@M~CmBO~BaDMxAiEO^cFOUgFMgAsEOqBsDO{BiDMaCaDOcCaDMaCaDOaC_DMcCaDOaCaDMaCaDMcCaDOaC_DMcCaDOaCaDMaC_DMcCaDOcC_DMaCaDMeC{COoCkCMyC{BM{CwBM{CuBO{CwBM{CuBMyCwBMyCyBOsCiCMeC{CMaBaEMy@}EOUgFMBiFMPgFKTgFMVgFMVgFKPgFK?iFKy@yEKmBuDKuC_CKkDkAIqDa@KsDWIsDUIsDWIsDWIsDWIsDWIsDWIsDWGsDYIqD[IsDYGsDQIuDCGqDZIoDt@IiDpAGaDfBIaDfBIaDfBIaDdBIaDfBKaDjBIyCzBKqCfCKgCxCK_CbDKwBnDKiBzDM}AfEKuAlEMsAlEMsAnEMsAlEMsAlEMkBzDOqCdCMmDv@OsDSMcD_BO{BcDOgAuEMUgFOVeFM~AcEOjCqCOvC{BMzCwBMzCwBOjCqCMfB}DMx@{EM`@eFMVgFMVgFMd@cFMl@aFM~@yEKpAoEMfB}DMxBmDKbC_DKrCcCM|CqBKdD{AMfDwAK`DeBK~CoBKtC_CMfC{CKxBiDMpBwDKjByDMfB_EMbBaEMdB_EMpBuDM|BiDOfCuCMvCaCO|CmBMbDcBObDcBObDcBObDcBOzCsBOtCaCOlCoCQhCuCOnCoCOlCmCOpCiCO~CkBQlD}@OrDGOrDXMpDn@OlDx@OnDz@MlDz@OlDz@MnDv@MjDfAOdD|AMzCrBMtC`CMnCjCMpClCMnCjCMnCjCKnClCMlCnCMdC|CKtBpDMjBxDKhB|DMhBzDKhB|DKhBzDKnBxDKfCvCKbD|AKrD`@KrDLKrDJKrDJKtDJKrDJMrDRKpDj@KjDjAKhDnAMhDlAKhDnAKhDlAMhDnAKhDlAMhDnAMhDlAKjDnAMbD|AMdD~AM`DdBK`DdBM|CpBM|CrBM|CpBM|CrBMzCpBM|CpBM`DfBM"},{"id":"mca-formentor","file":"formentor","name":"Cap de Formentor","place":"Ma-2210","desc":"Del Port de Pollença al far: dos ports curts, pins i penya-segats damunt la mar","marks":[[5645,"MIRADOR ES COLOMER"],[19515,"FAR DE FORMENTOR"]],"p":"abubkAioc{DkDBiFA}@sDAeDvA?_DnBAyCvB?{CxBAyCvB?{CvBAuCT?oCmC?oCmC?oCmC?mCmC?oCmC?oCoC?mCoC@oCmC?oCoC@mCmC@oCoC?mCoCBoCmC@mCoC@oCoC@mCmCBoCoC@mCoC@oCoCBmCmC@oCoCBmCoC@oCoC@mCmCBoCoC@mCmC@oCoCBoCmC@mCoC@oCoC@mCmC@mCqC@mCqC@mCqC?kCqC@mCqC@mCqC?kCqC@mCqC?aCaD@yBmD?wBoD@uBoD?wBoD?uBoD@wBoD?yBkD@yBmD?yBmD@wBmD?uBqD@sBqD?qBuD@iB}D?iB}D@iB}D?iB}D@iB}D?iB}D@iB{D?iB}D@kB}D?gB}D@gB_E?gBaE@{AgE?eAwE?}@yE@_A{E?}@{E@}@{E?}@{E@_A{E?}@{E?}@{E@}@{E?}@{E@u@_F?a@eF?EiF@GiF?GiF?IiF?GiF?GgF?IiF?EiF?GiFAEkF?EiF?GiFAEiF?EiF?EiFAGiF?GiF?EiFAGiF?GiF?EiF?CiFAJgF?f@eF?p@_F?n@aF?n@aFAp@aF?l@aF?n@aF?n@aFAp@_F?n@aF?p@aF?n@aFAn@aF?n@_F?n@aF?n@aFAn@aF?n@aF?n@aF?n@aFAn@aF?n@aF?n@aFAn@_F?n@aFAn@aF?n@aFAn@aFAn@aF?n@aFAn@aFAn@aFAn@aF?n@_FAp@aFAn@aFAn@aF?n@aFAn@aFAn@aF?n@aFAn@aF?n@_FAn@aFAn@aF?l@cFAb@cFA`@eFA`@eFA^gFC`@eFAXeFCZgFAZgFC^eFC\\gFC\\eFEZgFCBgFC}@wEEkCkCEkDiACiDkAEkDiAEkDiAEkDiACkDiAEiDiACkDiAEkDiACkDiAEiDkACkDiACkDiACkDiACkDiACiDiAAkDiACkDiAAkDkAAiDiACkDiA?kDiAAgDsAAyCyBA{CwB?{B}CAQcF?d@cF?j@cF?n@aF?p@_F?r@_F?p@aF@r@_F?r@_F?r@_F@r@_F?r@aF?r@_F@r@_F?r@_F?r@_F?n@aFAl@aF?`@eFAVgFAEiFA[eFCu@_FCoAoECaBcECaC_DEmCqCEwC}BE}CqBG}CoBE_DqBG}CqBI}CoBG}CqBI_DmBI}CoBI_DmBI_DoBI}CmBK_DoBI}CoBK_DmBK_DoBK}CmBK_DoBM}CmBK_DoBM_DmBM}CoBM_DmBM_DoBM}CoBM_DmBO}CoBM_DmBO_DoBOsBoDMa@aFOx@yEOdCsCOnDe@OpDh@MnDn@OpDn@MnDn@MpDn@MnDl@MpDn@MnDn@KpDn@KpDn@KnDn@KpDl@KnDl@IpDl@KpDj@IpDj@InDl@IpDj@GpDj@IpDl@IpDj@GnDj@IpDl@GpDj@IpDj@IrDRIrDPIrDNItDIIrDGIrDIKtDIIrDIKrDIKrDQKfCeCKJ{EKiCgCMqDSKsDEMuDEKsDEMuDGMsDOKsDQMqD]MqDq@MoDq@MgDwAOeD}AM}CoBMwC}BOwC_CMwC_CO{CqBMkDgAOoDo@MqDe@OqDm@OoDu@MoDw@OaDeBMaDiBOyCyBMuCaCMwC_COuCaCMuCaCMwC_CMuCcCMsCeCKsCcCMuCeCKmCmCMaCaDK{BmDKyBkDMyBkDKyBkDIyBmDKaCaDKiCwCKgCyCIgCyCKiCyCIgCyCIgCwCIiCwCIiCyCIgCwCIiCwCGiCwCIiCwCGcC}CI}BgDG}BgDG}BiDG{BgDG}BgDGoCkCGiDgAGqDXGcD~AIiCrCG_CdDI_CdDI_CdDI_CdDI}BdDI_CdDI_CdDK_CdDK_CdDKmBvDKq@zEMBhFMp@`FMp@~EMr@`FMl@`FMb@dFO`@dFORfFOYdFOuAjEOkCnCQkDbAQsDSOqDm@QiDoAQiDqAQiDoAQgDqAQ_DkBQ}CsBQ}CsBQ{CqBO}CsBQ}CsBQ{CsBO}CqBOcDcBOeDyAOgDyAOeDyAOcDeBM_DiBOaDgBMaDgBMaDiBMaDgBKaDiBMaDgBKiDqAMiDmAKqDg@MqD[KuDEKsDCMsDCKuDCMsDCMuDCKsDEMuDCMsDCMsDCOuDCMsDEMuDCOsDWMqD]OmD_AOmDaAOmDaAMkDaAOmDaAOqDq@OoDq@MsDa@OqD_@MsD_@OqDa@MsD_@OmD}@MiDkAMiDsAMgDqAMiDsAMgDsAKiDsAMiDkAKmD}@MqDm@KqDi@KqDg@MqDi@KqDg@KsDYKsDHKoDr@KkDfAKgDtAKgDtAKgDtAMgDtAKiDtAKgDrAMsDHKiDiAMgCwCKmBwDMsAoEMuAmEKsAmEMuAoEKuAmEMsAmEMqBsDKwC{BMoDw@KsDFKsDFMuDQKmDy@MoCiCK{BkDKgB}DKcBcEKyAiEKyAkEKyAiEKmBwDKqCgCKmDw@KsDLKsDNIuDAKsDKKoDi@IaDiBKoCkCKcC_DIcCaDKkCqCKkDo@IiDfAKcDbBKkD~@IqDMKmD{@KiDmAKiDoAIiDoAKiDoAKkDkAIkDgAKkDgAIkDgAKmD{@IsDKIuDEIsDEIsDMIiDkAIeCwCGeB_EGkB{DGcBcEGaBcEG_BgEEcAsECNeFEzAgEChB}DCfB_EAt@}EACgFAg@cF?o@aF?o@aF?o@aF@cAwEBgAuEBgAwEBeAuEDu@_FDs@_FDs@aFFs@_FFq@_FFs@_FHcBqDHwChAHCbFHl@`FJl@`FHn@`FJ`@dFHRfFJPhFJNfFJJhFHy@xEJmCfCHeDcAJcAqEHQiFJQgFHOiFHOiFHOgFHMiFHOiFHMiFHQgFHOiFFQgFHAiFFRiFH\\eFHLiFFe@aFHgAwEFgAuEHiAuEHu@}EHRgFFFiFHiAqEHgCyCH}CoBH_DmBH{CsBHsCgCHmCoCHoCmCHkCuCH}BeDHqBuDHoBwDHmByDH}AeEF_@eFHLgFHPiFHBiFFSgFHs@_FFgAwEHgAuEFgAuEHgAwEFcAwEFc@eFHEgFFTgFFf@eFDd@cFFd@cFFf@eFDh@cFDr@}EF`A{EDpAoEDpAoEDlAsEDt@}EDRiFBEiFDMgFDMiFDMiFDKiFDGiFDEiFDCiFDDiFDBiFDk@aFDmAqEFmAsEDu@_FFQgFF]eFD_AyEFmAsEHmAqEF{@}EF]eFHGiFH`@cFH`BcEHnAmEHIgFHc@eFJiAoEHkCsCJeD{AJmD_AJ_DkBHuC_CJkCqCL]_FJdAqEJxCsBJhDmAJfDsAJ~CmBLlCoCJfCyCJhCwCLfCyCJhCyCJ~BaDLtAkEJf@cFL@iFJMiFLKiFJKgFLIiFLCiFLBiFLJiFLVgFLZgFLXgFLVgFNNgFNOgFLcB{DN_Df@Pu@xENJhFNNfFPDhFPYfFPq@`FRw@|EPw@|ERw@~ERu@|ER}@zET}@zER}@zETaBbEToChCVqDRTmDy@VoD}@TqDYVqDl@VmDv@ToDx@VoDn@TsDUVgDqAVmCoCTkByDT{@{EVi@cFTk@cFTi@cFRk@cFTi@aFRk@cFRi@cFRk@cFPi@aFRo@aFP{@}EN_AyEPoAqENaBeELwBmDNsCcCLeD}ALiDqALoDo@LqD_@JsDULuDEJsDEJuDEJsDCJsDEJuDEHsDOJqDg@JeD{AHiCsCHsAmEJKgFHn@aFJlAqEHvAmEJbBaEHfB_EJfB}DJfB_EJhB_EJfB}DJfB_EJjB{DLpBuDL~BeDLfCyCLfCyCLfCwCLfC{CNdC{CLxBmDNrBsDNlByDLnBwDNjByDN`BeENx@}ENh@aFNf@eFNd@cFNf@cFNd@eFLf@cFNf@eFN@gFN{@yELkB{DNkB{DLkB}DLkB{DLkB{DLcBaEJuAmELsAmEJuAoEJsAmEJuAoEHsAmEJyAkEH}AgEHmByDHaCaDHwC}BHmCkCHDyEHtCkBHbDvAHjCvCF|BdDHxBjDHvBlDFxBlDHxBlDFxBjDH`CbDFhCtCFhCvCFjCrCFlCpCHlCnCDlCpCFnCjCFxCvBFbDbBFbDbBDbDbBFbDbBFfDrAFpDh@FlDk@F~CoBF|CoBF|CqBHzCuBFzCyBHxCwBHzCwBHxCwBHzCyBJxCwBHzCwBJxCyBJxCyBJzCwBJzCuBJzCwBLpCgCJ~BeDJxAiELz@{ELr@_FJr@_FLr@_FJt@_FLr@_FJr@aFJr@_FJt@_FLr@_FJr@_FHr@_FJr@_FJt@_FHr@_FJr@_FHr@_FHt@_FHt@_FHv@}EHv@_FFv@}EHz@}EFx@{EFz@}EDz@{EFp@aFDKgFBqAmEDcC_DBcDcB@oDo@BqDe@@sD_@?sD[@oDm@?qDq@AoDq@?qDo@AoDk@AqDi@CqDm@AmD{@CiDoACeDaBCaDaBCaDiBEaDgBCaDiBE_DiBCaDiBEaDkBE_DiBEaDiBCcDaBEcDcBEaDcBEeDaBEiDoAEiDoAEiDoAEiDoAEiDoACiDoAEgDsAEgDuAEgDuAEgDuACgDuAEiDuAEgDuAEgDuAEgDuAEgDwAEcD_BGaDiBEuCcCEkCsCGuBoDG_BeEGy@{EE]gFIIgFGEiFGGiFIEiFGEkFIEiFIEiFIGiFIGiFK]eFI}@{EK{AgEKgB_EKmByDIqBuDKoBwDKoBwDKoBwDKkByDKmB{DKmByDIkByDKmB{DIkByDImB{DIkByDImB{DIkByDGmByDGmB{DGoBuDGoBwDGoBwDEkB{DEaBcEE{AiECsAoEEkAsECcAyECeAwECiAsECkAsECkAuECqAoEAaBcEC{BkDCgCyCAqCgCCsCgCCqCiCCoCoCAmCmCCoCoCCmCoCCoCmCEmCoCCoCoCCmCmCEoCoCEmCoCEoCmCEmCoCEoCoCGmCmCGoCoCGoCoCGmCmCGoCoCImCoCGoCmCImCoCIoCoCImCmCIoCoCImCoCIoCmCImCoCIoCoCKoCmCImCoCIoCmCImCoCGoCoCImCoCGmCoCIoCoCGmCoCEmCoCGkCsCEgC{CE{BiDEyBkDCyBmDEkByDCmB{DAkByDCmB{DAkByDAmB{DAkB{D?iB{DAkB{D?iB}D?kB{D?iB{D?kB}D?kB{D?iB}D?kB{DAiB{D?kB}D?kB{D?iB{DAkB}DAiB{D?kB{DAiB}DAkB{DAiB}DAkB{DCiB}DAiB{DCkB}DCiB{DCkB}DCiB{DCkB}DCiB{DEiB}DEkB{DEiB}DCkB{DGiB{DEkB}DEiB{DEkB}DGiB{DEiB}DEkB{DGiB}DEkB{DEiB}DEkB{DEiB}DEiB{DEkB}DCiB{DEiB}DCkB}DCiB{DCiB}DCiB}DCkB{DCiB}DCiB}DAiB{DCkB}DAiB}DAiB{DAiB}DAkB}DAiB{DAiB}DAiB}DAiB{D?kB}DAiB}DAiB{D?iB}DAkB}DAiB{DAkB}DAiB{DAiB}DAkB{DAiB}DCkB{DAiB{DCkB}DCiB{DCkB}DCiB{DCkB}DEiB{DCkB}DEiB{DCiB}DEkB{DEiB}DCkB{DEiB{DEkB}DEiB{DCkB}DEiB{DCkB}DCiB{DCiB}DCkB{DCiB}DCkB{DCiB}DAkB{DAiB{DAkB}DAiB{DAkB}DAiB{DAiB}D?kB{DAiB}D?kB{DAiB}D?kB{DAiB}D?iB{DAiB}DAkB}D?iB}DAiB{DCiB}DAiB}DAkB{DCiB}DCiB}DCiB{DEkB}DEiB}DEiB{DEiB}DGiB}DEkB}DGiB{DGiB}DIiB}DGiB{DIkB}DIiB}DIiB{DIiB}DIiB}DKiB}DIkB}DKiB{DKiB}DIiB}DKiB}DKiB{DKiB}DIiB}DKkB}DKiB{DIiB}DKiB}DIiB}DIiB}DKiB{DIiB}DGkB}DIiB}DIgB}DG_BeEIkAsEG{@}EGUgFG?iFGLiFGLiFGZeFE`@eFG`@eFG`@eFE`@gFGb@cFEd@eFG`@eFGZgFEFgFG[gFEyAgEGwBmDEeC}CGiCuCEiCwCEgCwCGiCwCEiCwCEiCwCEiCwCCiCwCEaCaDCsAkECi@cFAg@cFCg@cFAg@eF?g@cFAk@cF@k@aF?m@aF@k@cF@k@aFBm@cFBk@aFDm@cFDq@_FDs@_FFq@aFFs@_FFq@aFHs@_FFq@_FJq@aFHs@_FJq@_FJq@aFJc@eFJ]eFJ[gFJ[gFLYeFJ[gFL[gFLWgFJUgFLWgFJWgFL]gFJc@cFLi@eFJg@cFJi@cFJg@cFHi@cFHg@cFHg@cFHc@eFF]eFF]gFDQgFDAiFBLiFBb@eF@h@cF@f@cF?f@cF?f@cFAh@cFAf@cFCTiFEIgFEWiFEYeFI_@gFGe@cFI_@eFK?iFKZgFKr@_FMdAwEObAwEMjB{DOpCgCQpD]OtDIQrDGQrDAStDAQrDASrD[S`DcBS|BeDUnAoESZeFUc@cFUyAiEUmCiCUiDuAWiDoAUgDoAUiDqAUiDoAWgDuAU{CuBWiByDUYeFUTgFWd@cFUf@cFUd@eFUf@cFUb@eFURgFUAiFUWgFSo@aFS_AyESeAwESeAwESeAwEQeAwEScAwEQkAuEOuAmEQ}AgEOaBcEQcBaEO_BgEOkAqEM{@}EOs@_FMs@_FOs@aFMs@_FMs@_FMs@_FMs@_FKs@_FMs@aFMo@_FMWgFKTgFM~@yEK`AyEM`AyEK`AyEM`AyEKx@}EKt@_FKr@_FKp@_FKp@aFKj@cFKLgFKc@cFIu@_FKw@}EKu@_FI{@{EK_A{EI_A{EI}@yEK_A{EI_A{EI_AyEI}@{EI_A{EI_AyEI_A{EI}@{EG_AyEI_A{EI_A{EI}@yEGaA{EIaAwEGcAyEIaAyEI_A{EG{@{EIw@_FGk@aFIk@cFGk@aFIq@aFGs@_FIs@_FGs@_FGw@_FIy@{EI{@}EG{@}EIy@{EG{@}EI{@{EGw@_FIw@}EIw@}EGw@_FIy@}EI{@{EIeAwEG}AgEIcBcEIcBaEGcBcEIcBaEGcBcEIcBcEGcBaEGcBcEGgB}DGoByDEsBqDE}BgDG}BgDC}BgDE}BgDC}BgDC_CeDCsBsDC_AwEA[gF?YgFA[gF?]eF?_AyE@cBcE@{BgD@aCcD@cC_DBiCwCBqCgCDuCaCDaDiBDcDcBDcDcBD}CoBFaB{DFYeFFUiFFUgFH[gFF]eFF]eFHg@eFFs@_FHsAoEFiB{DHmByDFmByDFiAsEFBgFFl@aFDn@aFFl@aFDn@aFFd@cFDNiFB_@cFDaBaEBmCoCBgDuABoDu@BoDo@@qDm@@oDo@@qDo@@oDo@?qDo@?oDu@?{CqBAsBqD?_AyECOgFAr@_FAjBwDChCwCCrCgCCpCeCCrCgCCrCgCErCeCCrCgCEdCyCC|BiDExBkDEvBoDEtBoDEjB{DGhB}DEfB_EEfB_EGfB}DGfB_EGhB}DGfB_EGdB_EIx@{EGGgFIy@}EIwAkEIaBeEI{AiEIg@_FIt@}EItBmDI|CmBKbDaBIfDwAInDu@IpDe@IpDe@IrDe@GpDc@IpDe@IrDe@GlD{@I|CkBG|BgDGlByDGjByDItBqDEdC}CGxCwBG~CkBG~CmBEtCaCE`CaDGpAoEE@gFEmAoECsBsDEuBqDEuBoDEwBoDCkB{DEeAuECCiFCdAsEE`CaDC`DgBCfDsACfDuACfDuAEfDwACpCcCCbBcECbAwECXgFEGiFC]eFE]gFE_@eFE]gFE_@eFE_@eFEg@cFGq@aFGw@}EGeAwEGkAsEGoAqEI}AgEIcBcEIeBaEIcBaEIeBaEIuAmEIiAsEI}@{EKq@aFIi@cFIe@cFIq@_FIkByDIyCuBIiDsAGqDg@IqD[GsDSGuDSEsDQGsDQEsDSEsDQEsDQCuDKEsDKCqDa@A{CsBCeC{CAuBqDCoAqEA]cF?LiFAp@_FAzAgE?dBaE?fB_E?bBcE?z@yE@`@eF?NiF@@iF?YgF@o@_F@eAyE@cAwE?eAwEBcAwE@eAyE@cAwEBgAwE@oAqEBgB{DBwBoDDyBmDBwBmDDqBuDFaAwEDYgFFKiFFAiFH?iFHAiFHAiFHAiFJAiFJKiFLiAsEJ_CaDLkDcALoDd@NyCvBLaB~DN_@bFN`@dFNd@bFNVfFNQfFNmAnENuC|BNqDNPmDcANiDkANoDi@PeDtAN}BbDNuAlENaAxENaAxENeAvENiBzDLiCtCNuC`CLwC`CNuC`CLuC`CLuC`CN}CrBJmDr@LqD]L{CqBJgB{DJg@cFJFiFJh@aFJh@cFHd@cFHBiFFYgFHa@eFFa@eFFa@eFFa@eFDa@eFFIiFD`@cFD|AeED|BgDDtCcCBtCaCDtCaCBtCcCBtCaCDtCcCBtCcCBlCmCBdC_DBtBqDBfB}DBbBaEBdBaE@dBaEBbBaE@dBaEBdBaE@bBaE@dBaE?dBaE@bBaE?tAoE@`AwEAz@}E?t@_F?t@}EAv@_FAt@}EAv@_FCbAwECvAkEC|AiEC|AgECnAoECr@_FEHgFE]gFEe@cFEc@eFEc@eFEa@eFGc@eFEa@eFGa@cFGq@aFE_BeEG}BgDGaC_DGcCaDGiCsCG}CqBGgDyAEeDyAGgDwAGeDyAEgDyAGgDwAEeDyAEgDwAGeDyAEgDyAEgDuACmD}@EsDUEsD@CuDREoDp@CmD~@EmD`ACmD~@CmD~@CmD~@CmD~@AqDVCqDe@CmDeAAiDiACkDiACkDiAAkDkACiDiACkDkAAoDm@CsDJCcD`BAkCpCCyAhEC_@bFCBhFAFhFCDhFCe@bFCuAjEAkCpCCmDx@CqDWA_DkBCyBkDCsAmECmAsECmAqECoAsECiAsEEw@_FCUgFCDiFEXeFCr@_FEhAuECbBcEEnBuDCrBuDErBqDEzBiDClCoCEtCcCCtCaCCnCmCC`C_DCvBqDCrBsDCrBsDArBqDArBsD?rBsDArBsD@pBsD?rBsD@rBuD@rBsDBpBsDBtBqDDzBiDDdC}CDhCuCFnCmCFnCmCHpCkCHrCeCHrCeCJrCcCJvC}BL|CuBL`DeBLbDaBNbDaBN~B}CNReFPoAmENqCcCPoDq@PqDb@RgDvAPcDbBRcDbBPaD`BRcDbBRcDbBReD~ARkDfATqDZRsDURqDg@TqDg@RqDg@RsDg@TqDg@RqDi@RqDi@RqDi@RqDg@RsDURqDVRmDbAPaDdBR_DhBPaDhBRcDdBPaDfBRaDdBPcD`BPgDrAPoDt@PsDb@PsDTPsDRPsDTNsD^PqDh@NiDfANoClCNoBtDLkBzDNkBzDLmBxDLkBzDLmBxDJmBxDJmBxDJ_CbDJ}CnBJaDfBHcDdBHaDfBFaDfBHaDfBFkD`ADqD[D}CmBD{BiDDyBmDB}AcEBWgF@RgF@PgF@w@}E?cB_E?uBqD?wBoDAsBqDAmAqECQgFC|@yECvAmEEvAkEExAkEGvAkEGzAiEGfAsEGo@wEGgDs@IcCxCI{AhEIwAjEIwAjEIuAlEKuAlEIwAlEIuAlEIsBpDKiDx@I_D_BIoAkEIl@yEI~BeDIbC_DIbC_DIdC}CI~BcDGdB_EIf@aFG]eFIuAkEGyBoDG}BgDI}BgDGsBqDG{BkDI}CeBGoD\\GeBzDG"},{"id":"mca-pollenca","file":"pollenca","name":"Badia de Pollença","place":"Ma-2220 · carretera plana","desc":"Carretera completament plana arran de mar, del Port de Pollença a Alcúdia: ideal per rodar i fer sèries","marks":[[7800,"ALCÚDIA"]],"p":"abubkAioc{DWBiF?fAmC?dCmC?bBJ?dCzC?dC|C?dC|C?dCxC?vC|B?~ClB?~CjB?~ClB?`DjB?~CjB?~CjB?~CjB?~CjB?`DjB?~CjB?~CjB?`DhB?~CjB?`DjB?`DdBAfDvA?dDzA?zCtBAzCtB?zCtB?zCtBAzCtB?|CtB?zCtB?zCtB?zCtB?zCtB?zCtB?|CrB?xCvB?zCvB@zCvB?xCvB?|CtB?zCpB@|CpB?|CrB?|CpB@~CjB?`DhB?`DdB?fDxA?dDzA?hDlA?jDhA?lD|@?nDz@?lDx@?nDz@?lD|@?lD|@?nDz@?lDx@?nDv@?nDv@?nDv@?lDv@?rD^?rD^?pD\\?rD^?rD\\?pDZ?rDX?rDZ?rDZ?rDZ?rDZ?pDX?rDV?rDV?rDT?rDV?rDV?rDV?rDb@?pD`@?rD\\?rD\\?pD\\?rD\\?pDj@?pDj@?nDj@?pDj@?pDh@?pDf@?pDl@?pDl@?nDl@?pDn@?pDl@?nDl@?pDn@?nDl@?pDl@?pDn@?nDl@?pDn@?pDl@?nDl@?pDj@?pDl@?nDl@?pDl@?pDl@?nDl@?pDl@?pDl@?nDl@?pDl@?pDl@?pDl@?nDl@?pDl@?pDl@?nDl@?pDl@?pDl@?nDl@?pDl@?pDj@?rDX?pDZ?rDZ?rDZ?rDP?tD??rD@?rD@?tD??rD@?tD@?rD@?tDB?rD@?tDB?rD@?rDB?tDB?rD@?tDB?rD@?tD??rD@?rD??tD@?rD??tD@?rD?AtD@?rD@AtD@?rD@ArD@?tD@?rD?AtD??rD??tD??rD??tD?ArD??rD??tD??rD??tD?@rD??tD??rD??tD?@rD??rD??tD?@rD??tD?@rD@?tD?@rD@?tD@?rD??rD@?tD??rD??tDC?rD??tD@?rDB?rDB?tD@?rDB?tD??rDA?tDA?rDA?tDA?pDO?pDi@?rDg@?pDg@?pDi@?pDk@?nDm@?pDm@?nDo@?pDm@?pDm@?nDm@?pDs@?lD}@?lD_A?lD}@?lD_A?lD}@?lD}@?lD_A?lD_A?lD_A?lDaA?lD_A?lDaA?lD_A?lDaA?lD_A?lD{@?nD}@?lD{@?lD}@?lD{@?lD_A?lDaA?lD_A?lD_A?lDaA?lD_A?lD_A?lDaA?lD_A?lD_A?lDaA?lD_A?lD_A?lD_A?lD}@?nDq@?pDa@?tDM?rD@?rDLApDp@?nDn@?rDHAtDB?nDY?jDaA?zCsB?tCaC?jCqC?rBqD?lCqC@rCeC?zCuB?`DgB?fDwA@hDkA?nD{@?lD{@?nD}@?lD{@?lD_A?lD_A?lDaA?lD_A?lD_A?jDaA?lD_A?lD_A?lDaA?lD_A?lD_A?lDaA?lD_A?lDaA?lD_A?lDaA?lD_A?lD}@?lD_A?lD_A?lD_A?lD_A?lD_A?lD_A?lDaA?lD_A?jDaA?lDaA?lD_A?lD_A?lDaA?lD_A?lDaA?lD_A?jDaA?lDeA?jDeA?jDeA?lDcA?hDmA?hDoA?hDmA?jDmA?hDoA?fDuA?fDsA?fDuA?hDuA?fDsA?fDuA?fDuA?fDuA?fDuA?hDwA?dDuA?fDwA?fDuA?fDwA?fDuA?fDwA?fDwA?fDuA?fDwA?fDuA?fDwA?fDwA?dDwA?fDyA?fDyA?dDwA?fDyA?dDyA?fDwA?fDyA?dDyA?fDyA?dDwA?fD{A?dD{A?dD}A?dD}A?dD{A?dD}A?dD{A?dD}A?dD}A?dD{A?bD}A?dD}A?dDaB?bD_B?bD_B?dD_B?bD_BAdDaB?bD_B?dD_B?bDaB?bDaB?bD_B?bDaB?dDaB?bDaB?bDaB?bD_B?bDaB?dDaB?bDaB?bDaB?bDaB?dD_B?bDaB?bDcB?`DgB?~CiB?`DgB@`DiB?`DgB?bDcB?bDaB?bDcB?bDaB?bDcB?bDaB?bDcB?bDaB?bDcB?bDaB?bDcB?bDaB?bDaB?bDcB?bDaB?bDcB?bDaB?bDcB?bDaB?`DcB?bDaB?bDcB?bDaB?bDcB?`DiB?~CmB?|CoB?~CoB?|CoB?xC{B?vC}B?xC{B?vC{B?xC}B?vC{B?xC}B?vC{B?xC}B?vC{B?xC{B?vC}B?xC{B?vC}B?xC{B?vC}B?xC{B?vC}B?xC{B?vC}B?xC{B?xC{B?vC{B?xC}B?vC{B?xC}B?vC}B?vC}B?vC}B?xC}B?vC}B?vC}B?vC}B?xC}B?vC{B?xCyB?xC{B?xC{B?xC{B?xC{B?vC{BAvC}B?vC}BAxC_C?vC}BAvC}B?vC}BArCeC?nCmCApCkC?hCuCAhCwC?fCyCAhCwC?fCyCAfCyC?hCwC?hCuCAjCuC?jCuC?hCuC?jCsCAbC_D?tBoD?tBqD?vBoD?tBoD?nByD?nBwD?lBwD?nBwD?nByD?hB{D?jB{D?jB{D?hB}D?jB{D?jB{D?hB}D?jB{DAjB{D?hB{D?jB}D?jB{D?hB{D?jB{D?jB}D?hB{D?jB{D?hB}D?hB}D?hB}D@fB}D?hB_E?hB}D@pBuD?vBmD?zBkD@xBkD?xBkD@xBkD?zBkD@xBkD?xBkD@zBkD?xBkD@xBkD?zBmD?xBkD@xBkD?zBkD@xBkD?xBkD?zBkD@xBkD?zBiD?|BgD@|BgD?|BgD?|BiD?|BgD?zBgD?|BiD?|BgD?|BgD?|BgD?zBiD?|BgD?|BgD?|BiD?zBgD?|BgD?`CcD?jCsC?jCuC?lCoC?rCeC?pCgC?vCaC?xCyB?xCyB?xCyB?xCyB?zCyB?xCyB?xCyB?xCyB?zCwB?|CsB?|CqB?zCqB?|CsB?|CqBA|CqB?|CsBA|CqBAzCuB?tCaCAtCaCAtCaCAfCyCAbCaDAzBgDAvBoD?vBoDA`BcEAtAmEAvAkEArAoEAfAuEA~@{E?r@_FAr@_F?r@_FAh@cF?\\eFA^gF?^eF?\\eF?^gFA`@eF?b@cF?b@eF?n@aF?r@_F?r@_F@x@}E?~@{E?|@{E?|@{E?|@{E?`AyE?`AyE@`AyE?~@yE?`AyE?`A{E?|@{E?z@{E@|@{E?|@{E?|@{E?~@{E?jAsE@hAuE?jAsE?tAmE@vAkE?vAmE?tAmE@vAkE?tAmE?vAkE@vAmE?tAmE@vAkE?vAmE@tAkE?vAmE?xAkE@xAiE?xAiE@zAkE?vAkE@tAmE?tAmE?tAkE@vAmE?tAmE@vAkE?vAmE?xAkE@vAkE?vAkE@vAkE?vAkE?vAmE@vAkE?xAkE?xAiE@xAkE?xAkE?vAkE@xAkE?vAkE?vAkE?vAmE?vAkE?xAkE?xAiE?xAkE?xAkE?xAiE?xAkE?xAiE?xAkE?xAiE?xAkE?vAkE?vAkE?vAmEAtAmE?vAkEAvAmEAtAkE?vAmEAvAkEAvAmEAvAkE?vAkEAvAkEAxAkEAvAkEAvAkEAvAmEAxAkEAzAgEAdBaEAbBaEAdBcEAbBaEAdBaEAbBaEAdBaEAbBaECfB_EAlByDAlByDApBuDArBsDArBsDAvBoDCtBoDAtBqDAvBoDAtBoDAvBqDCtBoDAtBoDAvBqDCtBoDAvBoDArBqDCtBqDArBsDAtBqDCtBqDArBqDAtBqDArBsDCxBmDAxBkDAxBmDAtBoDAtBqDCvBoDAzBkDAxBkDAxBiDClB{DAjB{DAlByDCtBoDAtBqDCfCyCAvBmDCv@yEAd@eFCBiFCk@aFCkAsEAcBcECaBcECcBcECaBcECcBcECeBaECiB{DCiB}DCkB{DCiB}DCkB{DCiB}DCkB{DAiB}DCkB{DAiB}DCeBaEAeB_EAeB_ECgBaEAeB_EAeBaEAgB_E?eB_EAgB_E?kAqEA[eF?"}];
+const MCA = MCA_ROADS.map(o => {
+  const pts = []; let la = 0, lo = 0, e = 0, i = 0;
+  const nx = () => { let v = 0, sh = 0, b; do { b = o.p.charCodeAt(i++) - 63; v |= (b & 31) << sh; sh += 5; } while (b >= 32); return v & 1 ? ~(v >> 1) : v >> 1; };
+  while (i < o.p.length){ la += nx(); lo += nx(); e += nx(); pts.push({ lat: la / 1e6, lon: lo / 1e6, ele: e / 10 }); }
+  const r = buildRoute(o.name, pts);
+  return Object.assign(r, { builtin: true, id: o.id, geo: o.file, place: o.place, desc: o.desc, marks: o.marks });
+});
 const RT = collection('rt:', true);
 /* migració: la llista antiga («routes») passa a una ruta per clau; els tracks tancats es converteixen en circuits */
 (function migrateRoutes(){
@@ -2562,7 +2576,7 @@ function routeMini(rt){
 function renderRoutes(){
   const box = $('rlist'); box.innerHTML = '';
   const list = loadRoutes();
-  [SERRA, ...list].forEach(r => {
+  [...MCA, SERRA, ...list].forEach(r => {
     let rt;
     try { rt = prepCached(r); } catch(e){ console.warn(e); return; }
     const c = document.createElement('div'); c.className = 'wcard';
@@ -2572,6 +2586,7 @@ function renderRoutes(){
     c.appendChild(routeMini(rt));
     const sub = document.createElement('div'); sub.className = 'rsub';
     sub.textContent = r.flat ? 'Sense dades d’altitud: es rodarà en pla'
+      : r.geo ? r.desc + ' · pendent màx. ' + fmt1(rt.maxG) + ' %'
       : r.builtin ? 'Circuit fictici inspirat en Mallorca: costa, pla, port de 3 km al 4 % i baixada ràpida'
       : (rt.loop ? 'Circuit tancat · ' : '') + 'Pendent màx. ' + fmt1(rt.maxG) + ' % · altitud ' + Math.round(rt.minE) + '–' + Math.round(rt.maxE) + ' m';
     c.appendChild(sub);
@@ -3922,8 +3937,8 @@ function toggleSnd(){
    · Llum: un sol (ombres 1024 només a prop) + hemisfèrica · boira atmosfèrica
    ================================================================ */
 const G3 = { ok:false, failed:false, rt:null, tex:{}, mat:{}, geo:{}, riders:[], chunks:new Map(), pool:[], roadChunks:[], veg:null, q:0, ema:0.016, qT:0, vegT:0 };
-const VEX3 = 1.35;                    // exageració vertical del relleu
-const CH = 240, CRES = 16, VIEW_R = 1000; // chunks de 240 m (vèrtex cada 15 m), visibles fins a 1 km
+let VEX3 = 1.35;                    // exageració vertical del relleu
+const CH = 240, CRES = 24, VIEW_R = 1000; // chunks de 240 m (vèrtex cada 10 m), visibles fins a 1 km
 const LOD0 = 55, LOD1 = 190, LOD2 = 950;   // distàncies dels nivells de detall de la vegetació
 let G3SUP = null;
 function g3Supported(){
@@ -4076,7 +4091,7 @@ function g3TexturesA(){
   });
   T.groundN.dispose(); T.groundN = mk('groundN', false, true);
   T.tgrass = mk('tgrass', true, true); T.tsoil = mk('tsoil', true, true); T.trock = mk('trock', true, true);
-  T.leaves = mk('leaves', true, false); T.imp = mk('impostors', true, false);
+  T.leaves = mk('leaves', true, false);
   T.sky = mk('sky', true, false); T.sky.wrapS = THREE.RepeatWrapping; T.sky.generateMipmaps = false; T.sky.minFilter = THREE.LinearFilter; T.sky.anisotropy = 1;
 }
 /* cel: panorama renderitzat (de l'horitzó al zenit); el sol de la imatge és a u = 0 i es gira cap al sol de la ruta */
@@ -4090,7 +4105,7 @@ function g3SkyA(){
       void main(){ vec3 d = normalize(vD); float u = (atan(d.z, d.x) - sunAz) / 6.2831853; float lat = asin(clamp(d.y, -1.0, 1.0));
         float v = (lat - lat0) / (1.5707963 - lat0);
         vec3 c = texture2D(map, vec2(u, clamp(v, 0.004, 0.998))).rgb;
-        c = mix(hz, c, smoothstep(-0.01, 0.035, v));
+        c = pow(c, vec3(0.82)); c = mix(hz, c, smoothstep(-0.01, 0.05, v));
         gl_FragColor = vec4(c, 1.0); }` });
   G3.sky.material = G3.skyMat;
   // llum ambiental del color mitjà del cel
@@ -4123,23 +4138,42 @@ function g3TerrainMatA(){
   mt.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { tG: { value: T.tgrass }, tS: { value: T.tsoil }, tR: { value: T.trock }, tN: { value: T.groundN },
       mG: { value: new THREE.Vector3(...G3A.meta.terrain.tgrass) }, mS: { value: new THREE.Vector3(...G3A.meta.terrain.tsoil) }, mR: { value: new THREE.Vector3(...G3A.meta.terrain.trock) } });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 splat; varying vec2 vSplat; varying vec3 vWP; varying vec3 vWN;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 splat; varying vec3 vSplat; varying vec3 vWP; varying vec3 vWN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSplat = splat; vWP = position; vWN = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      uniform sampler2D tG, tS, tR, tN; varying vec2 vSplat; varying vec3 vWP; varying vec3 vWN;
+      uniform sampler2D tG, tS, tR, tN; varying vec3 vSplat; varying vec3 vWP; varying vec3 vWN;
       uniform vec3 mG, mS, mR;
       vec3 g3Tex(sampler2D t, vec2 p1, vec2 p2, float k, vec3 mean){ vec3 far = texture2D(t, p2).rgb / mean; return 0.8 * mix(vec3(1.0), far, 0.75) * mix(vec3(1.0), texture2D(t, p1).rgb / mean, k * 0.7); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+      if (vSplat.z < 2.9) discard;                    // sota l'asfalt no hi ha terra
       vec2 p1 = vWP.xz / 6.0, p2 = (mat2(0.8, 0.6, -0.6, 0.8) * vWP.xz) / 43.0;
+      vec3 aN = abs(normalize(vWN)); vec2 s1 = (aN.x > aN.z ? vWP.zy : vWP.xy) / 6.0; float sideK = smoothstep(0.82, 0.62, aN.y);
       float nearK = 1.0 - smoothstep(30.0, 140.0, length(vWP - cameraPosition));
       float wR = clamp(vSplat.y * 1.25, 0.0, 1.0), wS = clamp(vSplat.x, 0.0, 1.0) * (1.0 - wR), wG = max(0.0, 1.0 - wR - wS);
-      diffuseColor.rgb *= wG * g3Tex(tG, p1, p2, nearK, mG) + wS * g3Tex(tS, p1, p2, nearK, mS) + wR * g3Tex(tR, p1, p2, nearK, mR);`)
+      diffuseColor.rgb *= wG * g3Tex(tG, p1, p2, nearK, mG) + wS * g3Tex(tS, p1, p2, nearK, mS) + wR * mix(g3Tex(tR, p1, p2, nearK, mR), g3Tex(tR, s1, s1.yx / 7.0, nearK, mR), sideK);`)
       .replace('#include <normal_fragment_maps>', `
       vec3 nT = texture2D(tN, vWP.xz / 7.0).xyz * 2.0 - 1.0;
       vec3 wN = normalize(normalize(vWN) + vec3(nT.x, 0.0, nT.y) * (0.25 + 0.5 * (1.0 - smoothstep(30.0, 140.0, length(vWP - cameraPosition)))));
       normal = normalize((viewMatrix * vec4(wN, 0.0)).xyz);`);
   };
   return mt;
+}
+/* siluetes dels arbres llunyans: es fotografien els models de debò, una vegada, en arrencar */
+function g3Impostors(){
+  const IMP = G3A.meta.imp, K = Object.keys(IMP), r = G3.renderer, Z = 384;
+  const rt = new THREE.WebGLRenderTarget(Z * K.length, Z, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, samples: 4 });
+  const lit = o => { const m = new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true }, o)); m.onBeforeCompile = sh => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNi;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNi = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNi;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.62 + 0.55 * max(0.0, dot(normalize(vNi), vec3(0.3, 0.86, 0.41)));'); }; return m; };
+  const bark = lit({}), leaf = lit({ map: G3.tex.leaves, alphaTest: 0.4, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.3) });
+  const old = r.getClearColor(new THREE.Color()), oa = r.getClearAlpha(), tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping;
+  r.setClearColor(0x55663a, 0); r.setRenderTarget(rt); r.clear(); const ac = r.autoClear; r.autoClear = false;
+  K.forEach((k, i) => {
+    const m = IMP[k], sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(-m.w / 2, m.w / 2, m.h - 0.15, -0.15, 0.1, 60); cam.position.z = 30;
+    sc.add(new THREE.Mesh(G3A.geo[k + '0'], [bark, leaf])); rt.viewport.set(i * Z, 0, Z, Z); rt.scissor.set(i * Z, 0, Z, Z); rt.scissorTest = true; r.setRenderTarget(rt); r.render(sc, cam);
+  });
+  r.setRenderTarget(null); r.autoClear = ac; r.setClearColor(old, oa); r.toneMapping = tm; bark.dispose(); leaf.dispose();
+  return rt.texture;
 }
 function g3MaterialsA(){
   const T = G3.tex, M = G3.mat;
@@ -4149,7 +4183,22 @@ function g3MaterialsA(){
   M.metal.envMapIntensity = 0.8;
   M.bark = new THREE.MeshLambertMaterial({ vertexColors: true });
   M.leaf = new THREE.MeshLambertMaterial({ map: T.leaves, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.3) });
-  M.imp = new THREE.MeshLambertMaterial({ map: T.imp, alphaTest: 0.42, side: THREE.DoubleSide });
+  M.imp = new THREE.MeshLambertMaterial({ map: g3Impostors(), alphaTest: 0.42, color: new THREE.Color(1.2, 1.2, 1.15), side: THREE.DoubleSide });
+  // fulles: vora suavitzada (alpha to coverage), sense aprimar-se de lluny, i llum que travessa la fulla
+  [[M.leaf, 0.42], [M.imp, 0.42]].forEach(([m, cut]) => {
+    m.alphaTest = 0; m.alphaToCoverage = true;
+    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader
+      .replace('#include <alphatest_fragment>', `vec2 tx = vMapUv * vec2(textureSize(map, 0)); float mip = max(0.0, 0.5 * log2(max(dot(dFdx(tx), dFdx(tx)), dot(dFdy(tx), dFdy(tx)))));
+        ${m === M.imp ? 'diffuseColor.rgb /= max(diffuseColor.a, 0.04);' : ''}
+        diffuseColor.a = clamp((diffuseColor.a * (1.0 + mip * 0.28) - ${cut}) / max(fwidth(diffuseColor.a), 0.0001) + 0.5, 0.0, 1.0); if (diffuseColor.a < 0.05) discard;`)
+      .replace('#include <normal_fragment_begin>', `vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+        vec3 normal = normalize(normalize(vNormal) + upV * ${m === M.imp ? '1.3' : '0.45'}); vec3 nonPerturbedNormal = normal;`)
+      .replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
+        float thru = pow(max(0.0, dot(normalize(-vViewPosition), directionalLights[0].direction)), 3.0) * 0.35 + 0.10;
+        outgoingLight += diffuseColor.rgb * directionalLights[0].color * thru * RECIPROCAL_PI * vec3(1.0, 1.05, 0.55);
+      #endif
+      #include <opaque_fragment>`); };
+  });
 }
 /* vegetació: models (2 nivells) + silueta renderitzada (lluny) */
 function g3VegGeosA(){
@@ -4159,6 +4208,7 @@ function g3VegGeosA(){
     const uv = a.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, (m.i + uv.getX(i)) / NI);
     return mergeGeo([{ g: a, m: new THREE.Matrix4() }, { g: a.clone().rotateY(Math.PI / 2), m: new THREE.Matrix4() }]);
   };
+  if (A.rock1.index){ A.rock1 = A.rock1.toNonIndexed(); A.rock1.deleteAttribute('normal'); A.rock1.computeVertexNormals(); }   // roca llunyana: cares planes
   const G = {
     pine: [A.pine0, A.pine1, imp('pine')], shrub: [A.shrub0, A.shrub1, null], rock: [A.rock0, A.rock1, null],
     olive: [A.olive0, A.olive1, imp('olive')], carob: [A.carob0, A.carob1, imp('carob')], cypress: [A.cypress0, A.cypress1, imp('cypress')],
@@ -4416,23 +4466,187 @@ function g3VegGeos(){
   });
 }
 
+
+/* ================================================================
+   PAISATGE REAL (rutes amb «geo»): relleu, usos del sòl, color de satèl·lit i edificis de assets/roads/
+   ================================================================ */
+const GEO = { cache: new Map() };
+async function geoLoad(id){
+  if (GEO.cache.has(id)) return GEO.cache.get(id);
+  const res = await fetch('assets/roads/' + id + '.bin'); if (!res.ok) throw new Error(id + ' ' + res.status);
+  const [buf, im] = await Promise.all([new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),
+    new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('imatge ' + id)); i.src = 'assets/roads/' + id + '.webp'; })]);
+  const hl = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), base = 4 + hl, g = H.g;
+  const undelta = (m, k) => { const a = new Int16Array(buf, base + m.o, m.nx * m.ny), o = new Float32Array(a.length); for (let j = 0; j < m.ny; j++){ let v = 0; for (let i = 0; i < m.nx; i++){ v += a[j * m.nx + i]; o[j * m.nx + i] = v * k; } } return Object.assign(m, { a: o }); };
+  const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(im, 0, 0);
+  const lin = new Float32Array(256); for (let i = 0; i < 256; i++) lin[i] = Math.pow(i / 255, 2.2);
+  const G = { im, dem: undelta(g.dem, 0.25), far: undelta(g.far, 1), farc: new Uint8Array(buf, base + g.farc.o, g.farc.n),
+    cov: Object.assign(g.cov, { a: new Uint8Array(buf, base + g.cov.o, g.cov.n) }), bld: g.bld.t === 2 ? new Int16Array(buf, base + g.bld.o, g.bld.c * 6) : new Int32Array(buf, base + g.bld.o, g.bld.c * 6),
+    sat: Object.assign(H.sat, { W: im.width, H: im.height, d: c.getImageData(0, 0, im.width, im.height).data }), lin };
+  // edificis per caselles (les mateixes que els trams de terreny)
+  G.bc = new Map();
+  for (let i = 0; i < g.bld.c; i++){ const k = Math.floor(G.bld[i * 6] / 2 / CH) * 10007 + Math.floor(-G.bld[i * 6 + 1] / 2 / CH); if (!G.bc.has(k)) G.bc.set(k, []); G.bc.get(k).push(i); }
+  GEO.cache.set(id, G); return G;
+}
+/* alçada del model del terreny (m): B-spline quadràtica, sense arestes entre cel·les */
+function geoDem(m, x, z){
+  const u = clamp((x - m.x0) / m.st, 1, m.nx - 2.001), v = clamp((m.y1 + z) / m.st, 1, m.ny - 2.001), i = Math.round(u), j = Math.round(v), p = u - i, q = v - j;
+  const a0 = 0.5 * (0.5 - p) * (0.5 - p), a1 = 0.75 - p * p, a2 = 0.5 * (0.5 + p) * (0.5 + p), b0 = 0.5 * (0.5 - q) * (0.5 - q), b1 = 0.75 - q * q, b2 = 0.5 * (0.5 + q) * (0.5 + q);
+  const A = m.a, k = j * m.nx + i, n = m.nx;
+  return b0 * (a0 * A[k - n - 1] + a1 * A[k - n] + a2 * A[k - n + 1]) + b1 * (a0 * A[k - 1] + a1 * A[k] + a2 * A[k + 1]) + b2 * (a0 * A[k + n - 1] + a1 * A[k + n] + a2 * A[k + n + 1]);
+}
+function geoCov(G, x, z){ const m = G.cov, i = clamp(Math.round((x - m.x0) / m.st), 0, m.nx - 1), j = clamp(Math.round((m.y1 + z) / m.st), 0, m.ny - 1); return m.a[j * m.nx + i]; }
+/* color de satèl·lit (lineal) interpolat */
+function geoCol(G, x, z, o){
+  const s = G.sat, u = clamp((x - s.x0) / s.w * s.W - 0.5, 0, s.W - 1.001), v = clamp((s.y1 + z) / s.h * s.H - 0.5, 0, s.H - 1.001), i = u | 0, j = v | 0, p = u - i, q = v - j, d = s.d, L = G.lin;
+  for (let c = 0; c < 3; c++){ const k = (j * s.W + i) * 4 + c, k2 = k + s.W * 4; o[c] = (L[d[k]] * (1 - p) + L[d[k + 4]] * p) * (1 - q) + (L[d[k2]] * (1 - p) + L[d[k2 + 4]] * p) * q; }
+  return o;
+}
+/* el satèl·lit ja porta la llum i la boira: es puja una mica el contrast i la saturació perquè sigui un color de superfície */
+function geoTone(o){
+  const l = o[0] * 0.3 + o[1] * 0.55 + o[2] * 0.15, k = 1.75 / (1 + 1.5 * l) * Math.pow(Math.min(1, Math.max(l, 0.02) / 0.15), 0.3);
+  for (let c = 0; c < 3; c++) o[c] = Math.max(0.004, (l + (o[c] - l) * 1.3) * k);
+  return o;
+}
+/* muntanyes a mitja distància (model de 30 m) i llunyanes (150 m), amb el color de satèl·lit */
+function geoMountains(rt){
+  const G = rt.G, grp = new THREE.Group();
+  if (!G3.mat.mount){
+    G3.mountU = { sat: { value: null }, satR: { value: new THREE.Vector4() }, hole: { value: 700 }, eye: { value: new THREE.Vector3() } };
+    G3.mat.mount = new THREE.MeshLambertMaterial({ vertexColors: true });
+    G3.mat.mount.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, G3.mountU, { tR: { value: G3.tex.trock || G3.tex.ground } });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMP = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMP; uniform float hole; uniform vec3 eye; uniform sampler2D tR, sat; uniform vec4 satR;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\nif (distance(vMP.xz, eye.xz) < hole) discard;\nvec2 su = vec2((vMP.x - satR.x) / satR.z, 1.0 - (satR.y + vMP.z) / satR.w), se = smoothstep(vec2(0.0), vec2(0.04), su) * smoothstep(vec2(0.0), vec2(0.04), 1.0 - su);\nvec3 sc = texture2D(sat, su).rgb; float sl = dot(sc, vec3(0.3, 0.55, 0.15)); sc = max(vec3(0.004), (sl + (sc - sl) * 1.3) * 1.75 / (1.0 + 1.5 * sl) * pow(min(1.0, max(sl, 0.02) / 0.15), 0.3)); diffuseColor.rgb = mix(diffuseColor.rgb, sc, se.x * se.y);\nfloat gr = texture2D(tR, vMP.xz / 47.0 + vMP.y / 90.0).g * 0.6 + texture2D(tR, vMP.xz / 170.0).g * 0.4; diffuseColor.rgb *= 0.55 + 0.68 * gr;');
+    };
+  }
+  if (!G.tex){ const t = G.tex = new THREE.Texture(G.im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; }
+  G3.mountU.sat.value = G.tex; G3.mountU.satR.value.set(G.sat.x0, G.sat.y1, G.sat.w, G.sat.h);
+  const build = (m, colFn, skip, drop) => {
+    const n = m.nx * m.ny, P = new Float32Array(n * 3), C = new Float32Array(n * 3), I = [], o = [0, 0, 0];
+    for (let j = 0; j < m.ny; j++) for (let i = 0; i < m.nx; i++){
+      const k = j * m.nx + i; P[k * 3] = m.x0 + i * m.st; P[k * 3 + 1] = m.a[k] * VEX3 - drop; P[k * 3 + 2] = -(m.y1 - j * m.st);
+      colFn(k, P[k * 3], P[k * 3 + 2], o); geoTone(o); C.set(o, k * 3);
+    }
+    for (let j = 0; j < m.ny - 1; j++) for (let i = 0; i < m.nx - 1; i++){
+      const a = j * m.nx + i, b = a + m.nx; if (m.a[a] < 0 && m.a[a + 1] < 0 && m.a[b] < 0 && m.a[b + 1] < 0) continue;
+      if (skip && skip(P[a * 3], P[a * 3 + 2], P[(b + 1) * 3], P[(b + 1) * 3 + 2])) continue;
+      I.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+    const me = new THREE.Mesh(g, G3.mat.mount); me.frustumCulled = false; grp.add(me);
+  };
+  const d = G.dem, X1 = d.x0 + (d.nx - 1) * d.st, Z0 = -d.y1, Z1 = Z0 + (d.ny - 1) * d.st;
+  build(d, (k, x, z, o) => geoCol(G, x, z, o), null, 3);
+  build(G.far, (k, x, z, o) => { for (let c = 0; c < 3; c++) o[c] = G.lin[G.farc[k * 3 + c]]; }, (x0, z0, x1, z1) => x0 > d.x0 && x1 < X1 && z0 > Z0 && z1 < Z1, 6);
+  G3.back = grp; G3.scene.add(grp);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(50000, 50000, 1, 1), G3.mat.sea); w.rotation.x = -Math.PI / 2; G3.water = w; G3.scene.add(w);
+}
+/* poble: façanes de pedra o emblanquinades amb persianes verdes i teulada de teules, a la planta real de cada edifici */
+function geoTown(G, list, yAt){
+  if (!G3.mat.town){
+    const W = 256, H = 256;
+    G3.mat.town = new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex(W, H, c => {
+      c.fillStyle = '#e9e3d6'; c.fillRect(0, 0, W, H);
+      for (let i = 0; i < 1500; i++){ const t = 200 + Math.random() * 50 | 0; c.fillStyle = 'rgba(' + t + ',' + (t - 8) + ',' + (t - 24) + ',.4)'; c.fillRect(Math.random() * W, Math.random() * H, 5 + Math.random() * 14, 3 + Math.random() * 6); }
+      c.fillStyle = 'rgba(60,45,30,.25)'; c.fillRect(0, H - 14, W, 14);
+      const x = 86, y = 62, w = 84, h = 124;
+      c.fillStyle = '#cdbfa4'; c.fillRect(x - 8, y - 9, w + 16, h + 18); c.fillStyle = '#2f3a3d'; c.fillRect(x, y, w, h);
+      c.fillStyle = '#47705a'; c.fillRect(x, y, 34, h); c.fillRect(x + w - 34, y, 34, h);
+      c.fillStyle = 'rgba(0,0,0,.28)'; for (let i = 5; i < h; i += 7){ c.fillRect(x + 3, y + i, 28, 3); c.fillRect(x + w - 31, y + i, 28, 3); }
+    }) });
+    G3.mat.town.map.wrapS = G3.mat.town.map.wrapT = THREE.RepeatWrapping;
+    G3.mat.tiles = new THREE.MeshLambertMaterial({ vertexColors: true, map: canvasTex(128, 128, c => {
+      c.fillStyle = '#b98a68'; c.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 4; j++){ const t = Math.random() * 50 - 25; c.fillStyle = 'rgb(' + (190 + t | 0) + ',' + (138 + t * 0.8 | 0) + ',' + (100 + t * 0.6 | 0) + ')'; c.fillRect(i * 16, j * 32, 10, 31); c.fillStyle = 'rgba(50,25,12,.6)'; c.fillRect(i * 16 + 10, j * 32, 6, 32); c.fillRect(i * 16, j * 32 + 29, 16, 3); }
+    }) });
+    G3.mat.tiles.map.wrapS = G3.mat.tiles.map.wrapT = THREE.RepeatWrapping;
+  }
+  const mk = () => ({ p: [], n: [], u: [], c: [], i: [] }), A = mk(), T = mk();
+  const quad = (o, a, b, c, d, uv, col) => { const k = o.p.length / 3, e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    let nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0]; const L = Math.hypot(nx, ny, nz) || 1; nx /= L; ny /= L; nz /= L;
+    o.p.push(...a, ...b, ...c, ...d); for (let q = 0; q < 4; q++){ o.n.push(nx, ny, nz); o.c.push(...col); } o.u.push(...uv); o.i.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const WALL = [[0.95, 0.82, 0.62], [1.1, 1.06, 0.98], [0.86, 0.74, 0.58], [1.15, 1.13, 1.08], [1.08, 0.98, 0.82]];
+  list.forEach(i => {
+    const B = G.bld, q = i * 6, x = B[q] / 2, z = -B[q + 1] / 2, w = B[q + 2] / 20, d = B[q + 3] / 20, a = B[q + 4] / 1000, cs = Math.cos(a), sn = Math.sin(a);
+    const at = (u, v, y) => [x + cs * u - sn * v, y, z - sn * u - cs * v];
+    const cr = [[-w, -d], [w, -d], [w, d], [-w, d]].map(p => at(p[0], p[1], 0));
+    const R0 = Math.hypot(w, d); if (g3RoadDist(x, z) < ROAD_HALF + 1.2 + R0 && [...cr, [x, 0, z], at(0, d, 0), at(0, -d, 0), at(w, 0, 0), at(-w, 0, 0)].some(p => g3RoadDist(p[0], p[2]) < ROAD_HALF + 1.4)) return;
+    const ys = cr.map(p => yAt(p[0], p[2])), y0 = Math.min(...ys) - 0.6, h = Math.max(...ys) + Math.min(B[q + 5] / 10, 11), col = WALL[Math.floor(hash(i * 1.7) * 5)].map(v => v * (0.82 + 0.18 * hash(i)));
+    const flat = d > 9 || w * d < 6, rise = flat ? 0 : Math.min(d * 0.42, 2.6), nf = Math.max(1, Math.round((h - y0) / 3.1));
+    const c = [[-w, -d], [w, -d], [w, d], [-w, d]];
+    for (let s = 0; s < 4; s++){ const p = c[s], r = c[(s + 1) % 4], L = Math.max(1, Math.round(Math.hypot(r[0] - p[0], r[1] - p[1]) / 3.4));
+      quad(A, at(p[0], p[1], y0), at(r[0], r[1], y0), at(r[0], r[1], h), at(p[0], p[1], h), [0, 0, L, 0, L, nf, 0, nf], col); }
+    const e = 0.35, tc = [0.8 + 0.3 * hash(i * 3.1), 0.78 + 0.2 * hash(i * 3.1), 0.78];
+    if (flat) quad(T, at(-w, -d, h), at(w, -d, h), at(w, d, h), at(-w, d, h), [0.02, 0.02, 0.03, 0.02, 0.03, 0.03, 0.02, 0.03], [1.1, 1.15, 1.2]);
+    else {
+      const uw = (w + e) / 1.1, vd = (d + e) / 1.4;
+      quad(T, at(-w - e, -d - e, h - 0.1), at(w + e, -d - e, h - 0.1), at(w + e, 0, h + rise), at(-w - e, 0, h + rise), [0, 0, uw, 0, uw, vd, 0, vd], tc);
+      quad(T, at(w + e, d + e, h - 0.1), at(-w - e, d + e, h - 0.1), at(-w - e, 0, h + rise), at(w + e, 0, h + rise), [0, 0, uw, 0, uw, vd, 0, vd], tc);
+      [[w, -d, d], [-w, d, -d]].forEach(([u, v0, v1]) => quad(A, at(u, v0, h), at(u, v1, h), at(u, 0, h + rise), at(u, 0, h + rise), [0.02, 0.8, 0.2, 0.8, 0.1, 0.95, 0.1, 0.95], col));
+    }
+  });
+  if (!A.p.length) return null;
+  const grp = new THREE.Group();
+  [[A, G3.mat.town], [T, G3.mat.tiles]].forEach(([o, mt]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(o.n, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.setIndex(o.i); const m = new THREE.Mesh(g, mt); m.castShadow = m.receiveShadow = true; grp.add(m); });
+  return grp;
+}
+/* rètols dels llocs coneguts i far de Formentor */
+function geoMarks(rt, grp){
+  const A = G3.tmp.c;
+  rt.marks.forEach(([d, txt]) => {
+    g3At(d, A); const e = Math.round(rt.eleAt(d)), coll = /^COLL|TÚNEL/.test(txt), sg = new THREE.Group(), W = 2.6 + txt.length * 0.09;
+    [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.9, 8), G3.mat.metal); p.position.set(0, 1.45, s * W * 0.38); p.castShadow = true; sg.add(p); });
+    const tex = canvasTex(1024, 256, (c, w, h) => {
+      c.fillStyle = coll ? '#6b3f23' : '#f7f7f4'; c.fillRect(0, 0, w, h); c.strokeStyle = coll ? '#fff' : '#1c1c1c'; c.lineWidth = 10; c.strokeRect(12, 12, w - 24, h - 24);
+      c.fillStyle = coll ? '#fff' : '#161616'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      let f = 110; do { c.font = '700 ' + f + 'px "Chakra Petch", system-ui, sans-serif'; f -= 4; } while (c.measureText(txt).width > w - 90);
+      c.fillText(txt, w / 2, coll ? h * 0.38 : h * 0.53); if (coll){ c.font = '600 64px "Chakra Petch", system-ui, sans-serif'; c.fillText(e + ' m', w / 2, h * 0.75); }
+    });
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(W, W / 4), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); b.position.set(-0.07, 2.7, 0); b.rotation.y = -Math.PI / 2; sg.add(b);
+    sg.position.set(A.x + A.rx * (ROAD_HALF + 1.6 + W / 2), A.y - 0.1, A.z + A.rz * (ROAD_HALF + 1.6 + W / 2)); sg.rotation.y = Math.PI / 2 - A.h; grp.add(sg);
+    if (/^FAR/.test(txt)){
+      g3At(rt.len, A); const x = A.x + A.fx * 34 + A.rx * 6, z = A.z + A.fz * 34 + A.rz * 6, y = g3Height(x, z), wh = new THREE.MeshLambertMaterial({ color: 0xf3f1ea }), dk = new THREE.MeshLambertMaterial({ color: 0x39424a });
+      const L = new THREE.Group(), add = (g, m, yy) => { const o = new THREE.Mesh(g, m); o.position.y = yy; o.castShadow = o.receiveShadow = true; L.add(o); };
+      add(new THREE.BoxGeometry(16, 8, 12), wh, 2); add(new THREE.CylinderGeometry(2.1, 2.9, 18, 24), wh, 13); add(new THREE.CylinderGeometry(3, 2.6, 0.7, 24), wh, 22.2);
+      add(new THREE.CylinderGeometry(1.5, 1.5, 2.8, 12), dk, 24); add(new THREE.SphereGeometry(1.7, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), dk, 25.4);
+      L.position.set(x, y, z); L.rotation.y = 0.4 - A.h; grp.add(L);
+    }
+  });
+}
+
 /* ================================================================
    PER RUTA: spline de la carretera, índex espacial, trams de carretera
    ================================================================ */
 function g3Start(rt){
   if (!G3A.ready && !G3A.failed){ G3A.pend = rt; return; }   // els models encara es carreguen
   if (!g3Init()) return;
+  if (rt.geo && G3A.ready && !rt.G && !rt.geoKo){               // paisatge real: es carrega la primera vegada
+    geoLoad(rt.geo).then(G => { rt.G = G; }, e => { console.info('Paisatge real no disponible:', e.message); rt.geoKo = true; })
+      .then(() => { if (R.active && R.route === rt && gfx3d()){ g3Start(rt); rvResize(); } });
+    return;
+  }
   if (G3.rt === rt){ g3MakeRiders(); g3Resize(); g3LapBanner(true); return; }
   g3Clear();
   G3.rt = rt;
+  VEX3 = rt.G ? 1.12 : 1.35;                                   // relleu real: gairebé sense exagerar
+  G3.scene.fog.near = rt.G ? 250 : 140; G3.scene.fog.far = rt.G ? 15000 : VIEW_R * 0.93;
+  if (rt.G) G3.scene.fog.color.setRGB(0.60, 0.72, 0.84, THREE.SRGBColorSpace); else G3.scene.fog.color.copy(G3.HAZE);
+  G3.sky.scale.setScalar(rt.G ? 2.6 : 1); G3.camera.far = rt.G ? 26000 : 12000; G3.camera.near = rt.G ? 0.5 : 0.3; G3.camera.updateProjectionMatrix();
   // sol baix sobre la mar (reflex sobre l'aigua); si no n'hi ha, a ponent
-  const az = rt.seaAz != null ? rt.seaAz : 4.2;
+  const az = rt.G ? 4.0 : rt.seaAz != null ? rt.seaAz : 4.2;
   G3.sunDir.set(Math.sin(az), G3A.ready ? Math.tan(G3A.meta.sky.el * Math.PI / 180) : 0.36, -Math.cos(az)).normalize();
   G3.mat.sea.uniforms.sunDir.value.copy(G3.sunDir);
   if (G3A.ready){ G3.skyMat.uniforms.sunAz.value = Math.atan2(G3.sunDir.z, G3.sunDir.x); g3EnvA(); }
   g3Spline(rt);
   g3Overlaps(rt);
   g3TrackIndex(rt);
+  if (rt.G) for (let i = 0; i < rt.bio.length; i++){            // mar i paisatge de cada tram, segons el mapa real
+    const p = g3At(i * 100 + 50, G3.tmp.a), wet = sg => [35, 70, 120].some(o => geoCov(rt.G, p.x + p.rx * sg * o, p.z + p.rz * sg * o) === 7);
+    rt.sea[i] = wet(1) ? 1 : wet(-1) ? -1 : 0; rt.bio[i] = rt.eleAt(i * 100) > 60 ? 'serra' : 'pla';
+  }
   G3.coast = null;
   if (rt.seaAz != null){
     G3.coast = [];
@@ -4440,13 +4654,14 @@ function g3Start(rt){
       const p = g3At(d, G3.tmp.a); G3.coast.push({ x: p.x, z: p.z, nx: p.rx * sea, nz: p.rz * sea }); }
     if (!G3.coast.length) G3.coast = null;
   }
-  g3BuildRoad(rt); g3Fixed(rt); g3Backdrop(rt);
+  g3BuildRoad(rt); g3Fixed(rt); if (rt.G) geoMountains(rt); else g3Backdrop(rt);
   g3MakeRiders();
   G3.camInit = false; G3.vegT = 1e9; G3.lastCell = null; G3.pending = null;
   g3Resize();
 }
 function g3Clear(){
   if (!G3.scene) return;
+  G3.gridC = null;
   const kill = o => { if (!o) return; G3.scene.remove(o); o.traverse(ch => { if (ch.geometry) ch.geometry.dispose(); }); };
   G3.roadChunks.forEach(kill); G3.roadChunks = [];
   [G3.fixed, G3.back, G3.water].forEach(kill); G3.fixed = G3.back = G3.water = null;
@@ -4713,6 +4928,19 @@ function g3Height(x, z, out){
   } else {
     dist = Math.sqrt(best); roadE = T.E[bi]; bio = rt.biomeAt(T.D[bi]);
   }
+  if (rt.G){                                                    // relleu real, retallat a la carretera
+    const dem = geoDem(rt.G.dem, x, z), W = clamp(12 + Math.abs(dem - roadE) * 1.4, 12, 80), E0 = ROAD_HALF + 1.4, k = dist < 100 ? 1 - sstep(E0, E0 + W, dist) : 0;
+    let y = dem * VEX3; const far = sstep(10, 45, dist);
+    if (dem > 1.5) y += far * (fbm(x * 0.045, z * 0.045, 3) * 2.2 + Math.abs(fbm(x * 0.013 + 7, z * 0.013, 2)) * 3 - 1);
+    y += (roadE * VEX3 - 0.3 - y) * k;
+    if (dist < 100){                                            // talús natural: ni parets verticals ni terra damunt l'asfalt
+      const o = Math.max(0, dist - E0), rough = sstep(0, 6, o) * (0.6 + fbm(x * 0.12, z * 0.12, 2) * 0.9);
+      y = clamp(y + rough * Math.min(1.6, Math.abs(y / VEX3 - roadE) * 0.25), roadE * VEX3 - 0.35 - o * 1.5, roadE * VEX3 - 0.35 + o * 1.25);
+    }
+    if (y > ceil) y = ceil;
+    if (out){ out.dist = dist; out.dem = dem; out.bio = roadE > 60 ? 'serra' : 'pla'; out.sea = dem < -1.5 && dist > ROAD_HALF + 4; }
+    return y;
+  }
   const AMPN = { pla: 7, costa: 12, serra: 38, pinar: 26 }[bio] || 8;
   const AMPF = { pla: 25, costa: 70, serra: 170, pinar: 110 }[bio] || 30;
   const tN = sstep(ROAD_HALF + 5, ROAD_HALF + 110, dist), tF = sstep(150, 600, dist);
@@ -4739,10 +4967,17 @@ function g3Height(x, z, out){
   return h;
 }
 
+/* alçada de la malla del terreny (interpolada dins la seva graella, no la funció exacta) */
+function g3GridH(x, z){
+  const S = CH / g3Res(Math.floor(x / CH), Math.floor(z / CH)), i = Math.floor(x / S), j = Math.floor(z / S), u = x / S - i, v = z / S - j, C = G3.gridC || (G3.gridC = new Map());
+  const h = (a, b) => { const k = (a * 1000003 + b) * 2 + (S > 5 ? 1 : 0); let q = C.get(k); if (q === undefined) C.set(k, q = g3Height(a * S, b * S)); return q; };
+  const b = h(i + 1, j), c = h(i, j + 1);
+  return u + v < 1 ? h(i, j) * (1 - u - v) + b * u + c * v : h(i + 1, j + 1) * (u + v - 1) + b * (1 - v) + c * (1 - u);
+}
 /* ---------- carretera en trams de 400 m: asfalt, vorals, talussos, marges, biondes, senyals ---------- */
 function g3BuildRoad(rt){
   const S = G3.S, PER = 200, A = G3.tmp.a;
-  const HW = ROAD_HALF, SHW = ROAD_HALF + 0.9, OUT = ROAD_HALF + 3.4, BW = ROAD_HALF + 0.35;
+  const HW = ROAD_HALF, SHW = ROAD_HALF + (rt.G ? 0.55 : 0.9), OUT = ROAD_HALF + (rt.G ? 1.5 : 3.4), BW = ROAD_HALF + 0.35;
   if (!G3.mat.concrete) G3.mat.concrete = new THREE.MeshLambertMaterial({ color: 0xb9b4aa, map: G3.tex.ground });
   for (let k0 = 0; k0 < S.m - 1; k0 += PER){
     const k1 = Math.min(S.m - 1, k0 + PER), cnt = k1 - k0 + 1;
@@ -4779,6 +5014,10 @@ function g3BuildRoad(rt){
         return { sh, out, drop: out > SHW ? -1.3 * (out - SHW) / (OUT - SHW) : -0.02, wall: null };
       };
       const L = side(S.clrL[k], S.lowL[k]), R_ = side(S.clrR[k], S.lowR[k]);
+      if (rt.G && !br && !S.hide[k]) [[L, -1], [R_, 1]].forEach(([sd, sg]) => {   // el talús s'enfila (o baixa) fins al terreny real
+        if (sd.wall != null || sd.out < OUT - 0.01) return;
+        sd.out = OUT + 0.9; const [x, z] = P(sg * sd.out); sd.drop = clamp(g3GridH(x, z) - y + 0.05, -3, 3);
+      });
       const pts = [[-L.out, L.drop], [-L.sh, -0.02], [-HW, 0], [HW, 0], [R_.sh, -0.02], [R_.out, R_.drop]];
       pts.forEach((pp, j) => { vp.set([A.x + A.rx * pp[0], y + pp[1], A.z + A.rz * pp[0]], q * 18 + j * 3); vu.set([pp[0] / 2.5, d / 2.5], q * 12 + j * 2); });
       if (q && !S.hide[k] && !S.hide[k - 1]){ const b0 = (q - 1) * 6, b1 = q * 6;
@@ -4797,7 +5036,9 @@ function g3BuildRoad(rt){
           addStrip('bb', q, xb, y - 1.15, zb, xa, y - 1.15, za, d);             // sota del tauler
           if (k % 14 === 0 && S.bridge[Math.max(0, k - 4)] && S.bridge[Math.min(S.m - 1, k + 4)]){
             const gy = g3Height(A.x, A.z) - 1;
-            if (gy < y - 2) pillars.push({ g: G3.geo.box || (G3.geo.box = new THREE.BoxGeometry(1, 1, 1)), m: M4(A.x, (y - 1.15 + gy) / 2, A.z, 0, Math.PI / 2 - A.h, 0, 1.3, y - 1.15 - gy, ROAD_HALF * 1.2) });
+            let hit = false;                                                    // cap pilar damunt la calçada que passa per sota
+            for (let q2 = 0; q2 < S.m && !hit; q2++) if (Math.abs(q2 - k) > 40 && !S.bridge[q2] && Math.hypot(S.SX[q2] - A.x, S.SZ[q2] - A.z) < ROAD_HALF + 2.2) hit = true;
+            if (gy < y - 2 && !hit) pillars.push({ g: G3.geo.box || (G3.geo.box = new THREE.BoxGeometry(1, 1, 1)), m: M4(A.x, (y - 1.15 + gy) / 2, A.z, 0, Math.PI / 2 - A.h, 0, 1.3, y - 1.15 - gy, ROAD_HALF * 1.2) });
           }
         }
       }
@@ -4811,7 +5052,13 @@ function g3BuildRoad(rt){
     const gv = new THREE.BufferGeometry();
     gv.setAttribute('position', new THREE.BufferAttribute(vp, 3)); gv.setAttribute('uv', new THREE.BufferAttribute(vu, 2));
     gv.setIndex(vi); gv.computeVertexNormals(); gv.computeBoundingSphere();
-    const mv = new THREE.Mesh(gv, G3.mat.dirt); mv.receiveShadow = true; grp.add(mv);
+    if (rt.G){                                                  // la terra del voral s'esvaeix cap al color real del terreny
+      const vc = new Float32Array(cnt * 18).fill(1), o = [0, 0, 0], D = [0.42, 0.36, 0.26];
+      for (let v = 0; v < cnt * 6; v += 1){ const w = [1, 0.45, 0.1, 0.1, 0.45, 1][v % 6]; geoTone(geoCol(rt.G, vp[v * 3], vp[v * 3 + 2], o)); for (let c = 0; c < 3; c++) vc[v * 3 + c] = 0.95 * (1 - w) + w * clamp(o[c] / D[c] * 0.95, 0.12, 1.2); }
+      gv.setAttribute('color', new THREE.BufferAttribute(vc, 3));
+      if (!G3.mat.dirtG){ G3.mat.dirtG = G3.mat.dirt.clone(); G3.mat.dirtG.vertexColors = true; G3.mat.dirtG.color.setRGB(0.86, 0.86, 0.84); }
+    }
+    const mv = new THREE.Mesh(gv, rt.G ? G3.mat.dirtG : G3.mat.dirt); mv.receiveShadow = true; grp.add(mv);
     if (wi.length){
       const gw = new THREE.BufferGeometry();
       gw.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3)); gw.setAttribute('uv', new THREE.Float32BufferAttribute(wu, 2));
@@ -4819,33 +5066,38 @@ function g3BuildRoad(rt){
       const mw = new THREE.Mesh(gw, G3.mat.wall || (G3.mat.wall = new THREE.MeshLambertMaterial({ map: G3.tex.stone, normalMap: G3.tex.stoneN, side: THREE.DoubleSide })));
       mw.castShadow = mw.receiveShadow = true; grp.add(mw);
     }
-    if (pillars.length){ const mp = new THREE.Mesh(mergeGeo(pillars), G3.mat.concrete); mp.castShadow = mp.receiveShadow = true; grp.add(mp); }
+    if (pillars.length){ const mp = new THREE.Mesh(mergeGeo(pillars), rt.G ? G3.mat.stone : G3.mat.concrete); mp.castShadow = mp.receiveShadow = true; grp.add(mp); }
     g3RoadProps(rt, k0 * S.STEP, k1 * S.STEP, grp);
     grp.userData.cx = cx / cnt; grp.userData.cz = cz / cnt;
     G3.roadChunks.push(grp); G3.scene.add(grp);
   }
 }
+function g3CapStone(){ const g = new THREE.IcosahedronGeometry(0.75, 0), p = g.attributes.position; for (let i = 0; i < p.count; i++){ const h = 0.8 + 0.4 * hash(Math.round(p.getX(i) * 9) * 3.1 + Math.round(p.getY(i) * 9) * 7.7 + Math.round(p.getZ(i) * 9)); p.setXYZ(i, p.getX(i) * h, p.getY(i) * h, p.getZ(i) * h); } g.computeVertexNormals(); return g; }
 function g3RoadProps(rt, d0, d1, grp){
-  const walls = [], rails = [], posts = [], chev = [], box = G3.geo.box || (G3.geo.box = new THREE.BoxGeometry(1, 1, 1)), A = G3.tmp.b, S = G3.S;
+  const caps = [], walls = [], rails = [], posts = [], chev = [], box = G3.geo.box || (G3.geo.box = new THREE.BoxGeometry(1, 1, 1)), A = G3.tmp.b, S = G3.S;
   const free = (x, z) => g3RoadDist(x, z) > ROAD_HALF + 0.35;   // cap altre tram de carretera a sota
   for (let d = Math.ceil(d0 / DS) * DS; d < d1; d += DS){
     const k = Math.min(S.m - 1, Math.round(d / S.STEP));
     if (S.hide[k] || S.bridge[k] || S.noSh[k]) continue;          // tram ajuntat, pont o cruïlla: sense objectes
     g3At(d, A);
     const n = Math.floor(d / DS), bio = rt.biomeAt(d), sea = rt.seaAt(d), rot = Math.PI / 2 - A.h, cv = rt.curvAt(d);
+    const kf = Math.min(S.m - 1, k + 3), kb = Math.max(0, k - 3), pit = Math.atan2(S.SY[kf] - S.SY[kb], (kf - kb) * S.STEP), LS = DS / Math.cos(pit);
     for (let side = -1; side <= 1; side += 2){
       const at = off => [A.x + A.rx * side * off, A.z + A.rz * side * off];
       const clr = side > 0 ? S.clrR[k] : S.clrL[k];
-      const railHere = side === sea || ((bio === 'serra' || bio === 'pinar') && hash(Math.floor(n * DS / 300) * 3 + side) < 0.5);
+      let drop = 0; if (rt.G){ const [x, z] = at(16); drop = A.y - g3Height(x, z); }
+      const railHere = rt.G ? drop > 3.5 && hash(Math.floor(n * DS / 240) * 3 + side) < 0.35 : side === sea || ((bio === 'serra' || bio === 'pinar') && hash(Math.floor(n * DS / 300) * 3 + side) < 0.5);
       if (railHere){ // bionda metàl·lica (sempre a la banda de la mar)
         const [x, z] = at(ROAD_HALF + 1.0);
         if (clr < ROAD_HALF * 2 + 1.5 || !free(x, z)) continue;
-        rails.push({ g: box, m: M4(x, A.y + 0.62, z, 0, rot, 0, DS + 0.05, 0.3, 0.06) });
+        rails.push({ g: box, m: M4(x, A.y + 0.7, z, 0, rot, pit, LS + 0.05, 0.12, 0.07) }, { g: box, m: M4(x, A.y + 0.53, z, 0, rot, pit, LS + 0.05, 0.12, 0.07) }, { g: box, m: M4(x, A.y + 0.615, z, 0, rot, pit, LS + 0.05, 0.1, 0.03) });
         if (n % 2 === 0) rails.push({ g: box, m: M4(x, A.y + 0.3, z, 0, rot, 0, 0.1, 0.8, 0.1) });
-      } else if (side !== sea && hash(Math.floor(n * DS / 160) * 2 + side) < (bio === 'pla' ? 0.55 : 0.3)){
+      } else if (rt.G ? hash(Math.floor(n * DS / 160) * 2 + side) < (drop > 2.5 ? 0.8 : bio === 'pla' ? 0.6 : 0.35) : side !== sea && hash(Math.floor(n * DS / 160) * 2 + side) < (bio === 'pla' ? 0.55 : 0.3)){
         const [x, z] = at(ROAD_HALF + 1.6);
         if (clr < ROAD_HALF * 2 + 2.5 || !free(x, z) || !free(x + A.fx * DS / 2, z + A.fz * DS / 2) || !free(x - A.fx * DS / 2, z - A.fz * DS / 2)) continue;
-        walls.push({ g: box, m: M4(x, A.y + 0.3, z, 0, rot, 0, DS + 0.08, 1.0 + 0.12 * hash(n), 0.55) });
+        walls.push({ g: box, m: M4(x, A.y + 0.22, z, 0, rot, pit, LS + 0.08, 1.04, 0.5) });
+        for (let c = 0; c < 7; c++){ const t = (c + 0.5) / 7 - 0.5, h = hash(n * 7 + c + side * 0.37), o = G3.geo.cap || (G3.geo.cap = g3CapStone());   // pedres de coronament
+          caps.push({ g: o, m: M4(x + A.fx * t * DS, A.y + 0.74 + Math.tan(pit) * t * DS, z + A.fz * t * DS, h * 0.25, rot + h * 6.3, h * 0.2, 0.38 + h * 0.12, 0.13 + h * 0.07, 0.3 + 0.1 * h), c: [0.5 + 0.2 * h, 0.47 + 0.19 * h, 0.42 + 0.15 * h] }); }
       } else if (n % 6 === 0){
         const [x, z] = at(ROAD_HALF + 0.55);
         if (!free(x, z)) continue;
@@ -4867,7 +5119,7 @@ function g3RoadProps(rt, d0, d1, grp){
     }
   }
   const addM = (parts, mat, cast) => { if (!parts.length) return; const m = new THREE.Mesh(mergeGeo(parts), mat); m.castShadow = cast; m.receiveShadow = true; grp.add(m); };
-  addM(walls, G3.mat.stone, true); addM(rails, G3.mat.metal, true); addM(posts, G3.mat.vc, false);
+  addM(walls, G3.mat.stone, true); addM(caps, G3.mat.vc, false); addM(rails, G3.mat.metal, true); addM(posts, G3.mat.vc, false);
   if (chev.length){
     const pg = G3.geo.chevPost || (G3.geo.chevPost = new THREE.CylinderGeometry(0.04, 0.04, 1.6, 5).translate(0, 0.8, 0));
     const bg = G3.geo.chevBoard || (G3.geo.chevBoard = new THREE.PlaneGeometry(1.0, 0.5).translate(0, 1.75, 0));
@@ -4904,7 +5156,8 @@ function g3Fixed(rt){
   };
   if (rt.loop){ G3.lapBan = arch(1.5, 'SORTIDA'); G3.lapTxt = 'SORTIDA'; }   // circuit: un sol arc a la línia; el rètol canvia a cada volta
   else { G3.lapBan = null; arch(rt.len, 'ARRIBADA'); }
-  rt.summits.forEach(m => {
+  if (rt.G) geoMarks(rt, grp);
+  else rt.summits.forEach(m => {
     g3At(m.d, A);
     const sign = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3), G3.mat.metal); pole.position.y = 1.5; sign.add(pole);
@@ -4950,30 +5203,43 @@ function g3Backdrop(rt){
 /* ================================================================
    TERRENY PER CHUNKS (pool: es reciclen els que queden enrere)
    ================================================================ */
-function g3NewChunkMesh(){
-  const N = CRES + 1, g = new THREE.BufferGeometry();
+/* resolució del tram: 5 m a tocar d'una carretera real, 10 m a la resta */
+function g3Res(ix, iz){
+  if (!G3.rt.G) return CRES;
+  const x0 = ix * CH, z0 = iz * CH;
+  for (let a = Math.floor((x0 - 20) / 50); a <= Math.floor((x0 + CH + 20) / 50); a++) for (let b = Math.floor((-z0 - CH - 20) / 50); b <= Math.floor((-z0 + 20) / 50); b++) if (G3.idx.has(G3.K(a, b))) return CRES * 2;
+  return CRES;
+}
+function g3NewChunkMesh(res){
+  const N = res + 1, g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * N * 3), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(N * N * 3), 3));
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * N * 3), 3));
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * N * 2), 2));
-  g.setAttribute('splat', new THREE.BufferAttribute(new Float32Array(N * N * 2), 2));   // terra nua i roca (per a les textures)
-  if (!G3.geo.gridIdx){ const I = []; for (let j = 0; j < CRES; j++) for (let i = 0; i < CRES; i++){ const a = j * N + i; I.push(a, a + N, a + 1, a + 1, a + N, a + N + 1); } G3.geo.gridIdx = I; }
-  g.setIndex(G3.geo.gridIdx);
-  const m = new THREE.Mesh(g, G3.mat.terrain); m.receiveShadow = true; m.matrixAutoUpdate = false;
+  g.setAttribute('splat', new THREE.BufferAttribute(new Float32Array(N * N * 3), 3));   // terra nua, roca i distància a la carretera (per a les textures)
+  const GI = G3.geo.gridIdx || (G3.geo.gridIdx = {});
+  if (!GI[res]){ const I = []; for (let j = 0; j < res; j++) for (let i = 0; i < res; i++){ const a = j * N + i; I.push(a, a + N, a + 1, a + 1, a + N, a + N + 1); } GI[res] = I; }
+  g.setIndex(GI[res]);
+  const m = new THREE.Mesh(g, G3.mat.terrain); m.receiveShadow = true; m.matrixAutoUpdate = false; m.userData.res = res;
   G3.scene.add(m);
   return m;
 }
 const TCOL = { soil: [0.5, 0.27, 0.17], dry: [0.5, 0.46, 0.3], garr: [0.29, 0.35, 0.17], pine: [0.21, 0.28, 0.13],
   rock: [0.62, 0.59, 0.54], sand: [0.78, 0.71, 0.55], verge: [0.52, 0.47, 0.33], cliff: [0.63, 0.59, 0.52] };
 function g3BuildChunk(ix, iz){
-  const mesh = G3.pool.pop() || g3NewChunkMesh();
-  const N = CRES + 1, NB = N + 2, S = CH / CRES, x0 = ix * CH, z0 = iz * CH;
-  const HB = G3.hb || (G3.hb = new Float32Array(NB * NB)), IB = G3.ib || (G3.ib = { d: new Float32Array(NB * NB), b: new Uint8Array(NB * NB), s: new Uint8Array(NB * NB) });
+  const RS = g3Res(ix, iz), pk = G3.pool.findIndex(m => m.userData.res === RS), mesh = pk >= 0 ? G3.pool.splice(pk, 1)[0] : g3NewChunkMesh(RS);
+  const N = RS + 1, NB = N + 2, S = CH / RS, x0 = ix * CH, z0 = iz * CH;
+  const BB = G3.bufs || (G3.bufs = {}), bb = BB[RS] || (BB[RS] = {});
+  const HB = bb.h || (bb.h = new Float32Array(NB * NB)), IB = bb.i || (bb.i = { d: new Float32Array(NB * NB), b: new Uint8Array(NB * NB), s: new Uint8Array(NB * NB) });
   const info = G3.tmp.info, BIO = { pla: 0, costa: 1, serra: 2, pinar: 3 };
   for (let j = 0; j < NB; j++) for (let i = 0; i < NB; i++){
     const k = j * NB + i; HB[k] = g3Height(x0 + (i - 1) * S, z0 + (j - 1) * S, info);
     IB.d[k] = info.dist; IB.b[k] = BIO[info.bio] || 0; IB.s[k] = info.sea ? 1 : 0;
   }
+  if (RS > CRES) [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([a, b]) => {   // vora amb un tram menys detallat: mateixa línia, sense escletxes
+    if (g3Res(ix + a, iz + b) === RS) return;
+    for (let q = 2; q < N; q += 2){ const k = a ? q * NB + (a < 0 ? 1 : N) : (b < 0 ? 1 : N) * NB + q, w = a ? NB : 1; HB[k] = (HB[k - w] + HB[k + w]) / 2; }
+  });
   const g = mesh.geometry, P = g.attributes.position.array, Nn = g.attributes.normal.array, C = g.attributes.color.array, U = g.attributes.uv.array, SPL = g.attributes.splat.array;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
     const k = j * N + i, kb = (j + 1) * NB + (i + 1), x = x0 + i * S, z = z0 + j * S, h = HB[kb];
@@ -4988,10 +5254,20 @@ function g3BuildChunk(ix, iz){
           : bio === 2 ? (nz1 > 0.1 ? TCOL.pine : TCOL.garr) : (nz1 > -0.2 ? TCOL.pine : TCOL.garr);
     if (sea) c = h < 1.5 ? TCOL.sand : TCOL.cliff;
     if (dist < ROAD_HALF + 4) c = TCOL.verge;
+    SPL[k*3+2] = G3.rt.G ? Math.min(dist, 40) : 99;
+    if (G3.rt.G){                                                // color real de satèl·lit; textura segons l'ús del sòl i el pendent
+      const G = G3.rt.G, o = geoTone(geoCol(G, x + nz2 * 5, z + nz1 * 5, G3.tmp.rgb || (G3.tmp.rgb = [0, 0, 0]))), cv = geoCov(G, x, z), v = 0.86 + 0.3 * nz2;
+      const grey = 1 - Math.min(1, (Math.max(o[0], o[1], o[2]) - Math.min(o[0], o[1], o[2])) / (o[1] + 0.01) * 2.2);
+      let rk = clamp((slope - 0.55) * 1.8, 0, 1); rk = Math.max(rk, cv === 1 ? 0 : clamp(grey * 1.3 - 0.2 + nz2 * 0.8, 0, 0.9) * (cv === 4 || cv === 5 ? 0.2 : 1));
+      const so = sea || cv === 4 || cv === 5 ? 0.85 : cv === 1 ? 0.5 : clamp(0.25 + nz1, 0, 0.6), w = 1 - sstep(ROAD_HALF + 1, ROAD_HALF + 3.5, dist);
+      const R3 = [0.56, 0.54, 0.5]; for (let q = 0; q < 3; q++) o[q] = (o[q] + (R3[q] - o[q]) * rk * 0.75) * (1 - w * 0.5) + TCOL.verge[q] * 0.6 * w * 0.5;
+      SPL[k*3] = Math.max(so, w * 0.7); SPL[k*3+1] = rk * (1 - w * 0.6);
+      C[k*3] = o[0] * v; C[k*3+1] = o[1] * v; C[k*3+2] = o[2] * v; continue;
+    }
     let r = c[0], gg = c[1], b = c[2];
     const rk = clamp((slope - 0.6) * 1.6, 0, 1) * (sea ? 1 : 0.85) * (0.75 + 0.25 * nz1);   // roca calcària als pendents forts
     r += (TCOL.rock[0] - r) * rk; gg += (TCOL.rock[1] - gg) * rk; b += (TCOL.rock[2] - b) * rk;
-    SPL[k*2] = c === TCOL.soil || c === TCOL.sand || c === TCOL.verge ? 1 : c === TCOL.cliff ? 0.3 : 0; SPL[k*2+1] = c === TCOL.cliff ? Math.max(rk, 0.7) : rk;
+    SPL[k*3] = c === TCOL.soil || c === TCOL.sand || c === TCOL.verge ? 1 : c === TCOL.cliff ? 0.3 : 0; SPL[k*3+1] = c === TCOL.cliff ? Math.max(rk, 0.7) : rk;
     const v = 0.88 + 0.22 * nz2; C[k*3] = r * v; C[k*3+1] = gg * v; C[k*3+2] = b * v;
   }
   g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = g.attributes.color.needsUpdate = g.attributes.uv.needsUpdate = g.attributes.splat.needsUpdate = true;
@@ -5000,6 +5276,27 @@ function g3BuildChunk(ix, iz){
   const ch = { ix, iz, mesh, cx: x0 + CH / 2, cz: z0 + CH / 2, sphere: g.boundingSphere, props: null };
   // vegetació del chunk (dades; es dibuixa amb les InstancedMesh globals segons la distància)
   const T = [], put = (sp, x, z, s, ry, tone) => T.push(x, g3HB(x, z, x0, z0, S, HB, NB), z, s, ry, sp, tone);
+  const GG = G3.rt.G;
+  if (GG){
+    const ST = 7;
+    for (let z = z0 + ST / 2; z < z0 + CH; z += ST) for (let x = x0 + ST / 2; x < x0 + CH; x += ST){
+      const gx = Math.round(x / ST), gz = Math.round(z / ST), a = h2(gx * 7.1, gz * 13.3), b = h2(gx * 3.7, -gz * 5.9), t = h2(gx * 1.3, gz * 9.7);
+      const px = x + (b - 0.5) * ST * 0.95, pz = z + (h2(gx + 1.7, gz * 1.3) - 0.5) * ST * 0.95, cv = geoCov(GG, px, pz); if (cv === 7) continue;
+      const kb = (Math.round((pz - z0) / S) + 1) * NB + Math.round((px - x0) / S) + 1, dist = IB.d[kb];
+      if (IB.s[kb] || dist < ROAD_HALF + 14 && g3RoadDist(px, pz) < ROAD_HALF + 3.2) continue;
+      const e = HB[kb] / VEX3, slope = Math.hypot(HB[kb + 1] - HB[kb - 1], HB[kb + NB] - HB[kb - NB]) / (2 * S), n = fbm(px * 0.004 + 3, pz * 0.004, 2), ry = a * 40, tone = 0.72 + 0.4 * t, s = 0.75 + b * 0.55;
+      // d: densitat de cada classe · 0 pi 1 mata 2 roca 3 olivera 4 garrover/alzina 5 xiprer 6 margalló 7 herba (càrritx)
+      let sp = -1, k = s;
+      if (cv === 1){ if (a < (slope > 1 ? 0.35 : 0.68)){ const oak = clamp((e - 320) / 250 + n * 1.6 + 0.25, 0.05, 0.92);
+          sp = t < oak ? 4 : e < 330 && slope < 0.35 && n > -0.05 && t < oak + 0.35 ? 3 : 0; if (t > 0.93) sp = 1; k = sp === 4 ? s * 0.95 : sp === 0 ? s * 1.15 : s; } }
+      else if (cv === 2){ if (a < 0.5){ sp = t < 0.62 ? 1 : t < 0.74 ? 0 : t < 0.86 ? 2 : 6; k = sp === 1 ? s * 1.35 : s * 0.8; } }
+      else if (cv === 4){ if (a < 0.2){ sp = t < 0.6 ? 3 : t < 0.85 ? 4 : 1; } }
+      else if (cv === 5){ if (a < 0.16){ sp = t < 0.36 ? 0 : t < 0.41 ? 5 : t < 0.7 ? 3 : t < 0.85 ? 6 : 1; k = sp === 5 ? s * 0.65 : s; } }
+      else if (cv === 6){ if (a < 0.2) sp = t < 0.75 ? 2 : 1; }
+      else if (a < 0.4){ sp = t < 0.42 ? 1 : t < 0.68 ? 2 : t < 0.78 ? 0 : t < 0.9 ? 6 : 3; k = sp === 2 ? 0.35 + b * 1.1 : sp === 0 ? s * 0.75 : s; }
+      if (sp >= 0){ put(sp, px, pz, k, ry, tone); if (sp === 2) T[T.length - 6] -= Math.min(0.7, slope * 0.75) * k; }
+    }
+  } else {
   const STEP = 9;
   for (let z = z0 + STEP / 2; z < z0 + CH; z += STEP) for (let x = x0 + STEP / 2; x < x0 + CH; x += STEP){
     const gx = Math.round(x / STEP), gz = Math.round(z / STEP), a = h2(gx * 7.1, gz * 13.3), b = h2(gx * 3.7, -gz * 5.9);
@@ -5019,6 +5316,7 @@ function g3BuildChunk(ix, iz){
     else if (bio === 3){ const t = b < 0.66 ? 0 : b < 0.9 ? 1 : 2; put(t, px, pz, t === 0 ? s * 1.2 : s * 1.2, ry, tone); }
     else { const t = b < 0.34 ? 0 : b < 0.7 ? 1 : b < 0.88 ? 6 : 2; put(t, px, pz, t === 1 ? s * 1.3 : s, ry, tone); }
   }
+  }
   // herba seca i flors a tocar de la carretera
   for (let z = z0 + 1.5; z < z0 + CH; z += 3.2) for (let x = x0 + 1.5; x < x0 + CH; x += 3.2){
     const kb = (Math.round((z - z0) / S) + 1) * NB + Math.round((x - x0) / S) + 1;
@@ -5032,7 +5330,9 @@ function g3BuildChunk(ix, iz){
   ch.trees = new Float32Array(T);
   // cases de pagès i molins (pocs per chunk)
   const hh = h2(ix * 17.3, iz * 29.1);
-  if (hh < 0.5){
+  if (GG){
+    const L = GG.bc.get(ix * 10007 + iz); if (L){ ch.props = geoTown(GG, L, (x, z) => g3HB(x, z, x0, z0, S, HB, NB)); if (ch.props) G3.scene.add(ch.props); }
+  } else if (hh < 0.5){
     const px = x0 + CH * (0.2 + 0.6 * h2(ix, iz * 3)), pz = z0 + CH * (0.2 + 0.6 * h2(ix * 5, iz));
     const kb = (Math.round((pz - z0) / S) + 1) * NB + Math.round((px - x0) / S) + 1;
     if (IB.d[kb] > 20 && IB.d[kb] < 260 && !IB.s[kb] && (IB.b[kb] === 0 || IB.b[kb] === 1) && g3RoadDist(px, pz) > 24 && g3Height(px, pz, info) > -1e9 && info.dist > 24){
@@ -5075,7 +5375,7 @@ function g3UpdateChunks(px, pz, budget){
 }
 /* omple les InstancedMesh de vegetació: chunks dins el camp de visió, nivell de detall per distància */
 function g3UpdateVeg(camX, camZ){
-  const V = G3.veg, SP = G3.SPECIES;
+  const V = G3.veg, SP = G3.SPECIES, rt = G3.rt;
   const cnt = G3.vegCnt || (G3.vegCnt = SP.map(() => [0, 0, 0]));
   for (let s = 0; s < SP.length; s++) cnt[s][0] = cnt[s][1] = cnt[s][2] = 0;
   G3.pv.multiplyMatrices(G3.camera.projectionMatrix, G3.camera.matrixWorldInverse);
@@ -5098,7 +5398,7 @@ function g3UpdateVeg(camX, camZ){
       const sy = s * (0.9 + (ry % 0.3));
       e[o] = cs; e[o+1] = 0; e[o+2] = -sn; e[o+3] = 0; e[o+4] = 0; e[o+5] = sy; e[o+6] = 0; e[o+7] = 0;
       e[o+8] = sn; e[o+9] = 0; e[o+10] = cs; e[o+11] = 0; e[o+12] = x; e[o+13] = T[q + 1]; e[o+14] = z; e[o+15] = 1;
-      const t = T[q + 6], ca = im.instanceColor.array; ca[i*3] = t; ca[i*3+1] = t; ca[i*3+2] = t;
+      const t = sp === 2 && rt.G ? T[q + 6] * 1.9 : T[q + 6], ca = im.instanceColor.array; const gr = sp === 7 && rt.G; ca[i*3] = gr ? t * 0.72 : t; ca[i*3+1] = gr ? t * 0.8 : t; ca[i*3+2] = gr ? t * 0.62 : t;
     }
   });
   for (let s = 0; s < SP.length; s++) for (let l = 0; l < 3; l++){
@@ -5449,7 +5749,8 @@ function g3Draw(dt){
   G3.sun.position.set(sx + G3.sunDir.x * 120, me.y + G3.sunDir.y * 120, sz + G3.sunDir.z * 120);
   G3.sun.target.position.set(sx, me.y, sz); G3.sun.target.updateMatrixWorld();
   G3.sky.position.copy(C.position);
-  if (G3.back) G3.back.position.set(C.position.x, 0, C.position.z);
+  if (G3.back && !rt.G) G3.back.position.set(C.position.x, 0, C.position.z);
+  if (rt.G){ G3.mountU.eye.value.copy(me); G3.mountU.hole.value = G3.pending && G3.pending.length ? Math.max(0, G3.pending[0][0] - CH * 0.75) : VIEW_R - CH * 0.75; }
   if (G3.water){ G3.water.position.x = Math.round(C.position.x / 200) * 200; G3.water.position.z = Math.round(C.position.z / 200) * 200; G3.mat.sea.uniforms.time.value = tSec % 10000; }
   G3.chunks.forEach(ch => { if (ch.props && ch.props.userData.hub) ch.props.userData.hub.rotation.z = tSec * 0.8 + ch.ix; });
   // trams de carretera: només els propers
