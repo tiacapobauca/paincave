@@ -1,4 +1,4 @@
-# PainCave ERG · v4
+# PainCave ERG · v5
 
 App web per al rodet **Wahoo Kickr Core** (mode ERG i rutes simulades) amb el pols del **Garmin**.
 Funciona a Chrome (Android i Windows) per Bluetooth. Aquesta carpeta és l'app sencera:
@@ -10,7 +10,8 @@ Funciona a Chrome (Android i Windows) per Bluetooth. Aquesta carpeta és l'app s
 | `icon-*.png` | icones de l'app |
 | `assets/` | models 3D, textures i cel fets amb Blender (l'app els carrega quan s'obre des del web) |
 | `blender/` | els programes que generen `assets/` (no calen per fer servir l'app) |
-| `versions/` | **còpia de cada versió anterior** de l'app (`versions/v3/index.html` és la v3 sencera) |
+| `versions/` | **còpia de cada versió anterior** de l'app (`versions/v4/index.html` és la v4 sencera) |
+| `roads/` | els programes que generen les carreteres reals (no calen per fer servir l'app) |
 
 ---
 
@@ -71,7 +72,18 @@ Les preferències de pantalla (2D/3D, càmera, so, zoom del mapa) són de cada d
 
 ---
 
-## 3. Novetats de la versió 4
+## 3. Novetats de la versió 5
+
+- **Cinc carreteres reals de Mallorca**, ja dins l'app: **Caimari – Lluc** (coll de sa Batalla), **Sa Calobra**, **Puig Major des de Sóller**,
+  **Cap de Formentor** i **Badia de Pollença** (plana). Es poden fer soles o en mode cursa.
+- **Paisatge real** en aquestes rutes: muntanyes, mar, boscos, color del terreny i edificis surten de mapes i satèl·lit.
+  Els arbres concrets, els marges i les baranes són aproximats.
+- **Gràfics millorats a totes les rutes**: plantes i arbres més plens i ben il·luminats, paret seca nova amb coronament, baranes que segueixen el pendent i cel més clar.
+- **Còpia de la versió anterior**: `versions/v4/index.html` (a la web: `…/paincave/versions/v4/`).
+
+Dades: © OpenStreetMap contributors i Overture Maps (ODbL) · Copernicus DEM · ESA WorldCover 2021 / Sentinel-2 (CC BY 4.0). Detalls a `roads/README.md`.
+
+### Novetats de la versió 4
 
 - **Gràfics 3D fets amb Blender**, ara dins l'app normal (ja no hi ha `realista.html`):
   - **cel real** amb núvols volumètrics (renderitzat amb Cycles), que també il·lumina l'escena i es reflecteix a la bici;
@@ -103,6 +115,8 @@ pip install bpy pillow numpy
 python3 blender/build.py                 # tot (el cel triga uns minuts)
 python3 blender/build.py body veg        # o només algunes etapes: bike rider body veg tex sky
 ```
+
+Després de `build.py` cal executar `python3 blender/post.py` (fulles més plenes i paret seca).
 
 Cada etapa es desa a `blender/out/` i al final sempre es torna a muntar `assets/` (`g3.bin` amb les malles, les textures `.webp`
 i `g3.json` amb l'índex i els colors del cel). `assets/hero.webp` és una captura de l'app per a la portada.
