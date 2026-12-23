@@ -1,4 +1,4 @@
-# PainCave ERG · v5
+# PainCave ERG · v6
 
 App web per al rodet **Wahoo Kickr Core** (mode ERG i rutes simulades) amb el pols del **Garmin**.
 Funciona a Chrome (Android i Windows) per Bluetooth. Aquesta carpeta és l'app sencera:
@@ -10,7 +10,7 @@ Funciona a Chrome (Android i Windows) per Bluetooth. Aquesta carpeta és l'app s
 | `icon-*.png` | icones de l'app |
 | `assets/` | models 3D, textures i cel fets amb Blender (l'app els carrega quan s'obre des del web) |
 | `blender/` | els programes que generen `assets/` (no calen per fer servir l'app) |
-| `versions/` | **còpia de cada versió anterior** de l'app (`versions/v4/index.html` és la v4 sencera) |
+| `versions/` | **còpia de cada versió anterior** de l'app (`versions/v5/index.html` és la v5 sencera) |
 | `roads/` | els programes que generen les carreteres reals (no calen per fer servir l'app) |
 
 ---
@@ -72,7 +72,16 @@ Les preferències de pantalla (2D/3D, càmera, so, zoom del mapa) són de cada d
 
 ---
 
-## 3. Novetats de la versió 5
+## 3. Novetats de la versió 6
+
+- **Es Salt de la Bella Dona**, a Caimari – Lluc: la bretxa entre penyes, el muret i el precipici cap al torrent de Comafreda.
+- **Elements reals del mapa** a les cinc carreteres: penyals, marges de paret seca, carrers i camins, olivars, arbres, pals i la benzinera del coll de sa Batalla.
+- **Noms dels cims** que tens al davant, amb l'altitud, i rètols als miradors.
+- **Més realisme**: ombres a tot el paisatge, herba espessa que es mou amb el vent, roca i penyals amb relleu, asfalt gastat i arbres més plens.
+- Botó **Detall alt / mitjà** durant la ruta: si el mòbil va a estirades, posa'l a mitjà.
+- **Còpia de la versió anterior**: `versions/v5/index.html` (a la web: `…/paincave/versions/v5/`).
+
+### Novetats de la versió 5
 
 - **Cinc carreteres reals de Mallorca**, ja dins l'app: **Caimari – Lluc** (coll de sa Batalla), **Sa Calobra**, **Puig Major des de Sóller**,
   **Cap de Formentor** i **Badia de Pollença** (plana). Es poden fer soles o en mode cursa.

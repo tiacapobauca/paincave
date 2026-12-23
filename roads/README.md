@@ -7,8 +7,12 @@ rajoles `Copernicus_DSM_COG_10_N39_00_E002/E003_00_DEM.tif` del Copernicus DEM G
 | Dada | Font | Llicència |
 |---|---|---|
 | Traçat i edificis | OpenStreetMap, via Overture Maps (2026-12-16) | ODbL · © OpenStreetMap contributors |
+| Penyals, murs, carrers, arbres, conreus i cims (`*.x.bin`, programes 6 i 7) | OpenStreetMap, via Overture Maps (2026-12-16) | ODbL · © OpenStreetMap contributors |
 | Altituds | Copernicus DEM GLO-30 (30 m) | © DLR / Airbus, proporcionat per la Unió Europea i l'ESA |
 | Usos del sòl i color | ESA WorldCover 2021 v200 i compost Sentinel-2 | CC BY 4.0 · conté dades Copernicus Sentinel modificades |
 
 Les altituds surten d'un model de satèl·lit suavitzat: el desnivell i el pendent s'assemblen molt als publicats, però l'altitud
 exacta pot diferir (al coll dels Reis dóna uns 717 m i les guies en diuen 670–682). El de Caimari s'ha ajustat als 577 m publicats.
+
+**Es Salt de la Bella Dona** (Caimari – Lluc, m 6.000–6.220) està dibuixat a mà a `geoPlaces` i `geoDrop` (`index.html`): la posició dels
+penyals i del muret és d'OpenStreetMap, el desnivell del Copernicus DEM i l'aspecte de descripcions escrites. No s'ha fet servir cap foto ni Street View.

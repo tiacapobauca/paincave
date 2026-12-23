@@ -501,7 +501,7 @@
   </details>
 
   </details>
-  <p class="ver">PainCave ERG · versió 5</p>
+  <p class="ver">PainCave ERG · versió 6</p>
   <p class="ver">Carreteres: © OpenStreetMap contributors, Overture Maps Foundation (ODbL) · Relleu: Copernicus DEM © DLR/Airbus, ESA · Sòl i color: ESA WorldCover 2021, dades Copernicus Sentinel modificades (CC BY 4.0)</p>
 </section>
 
@@ -666,6 +666,7 @@
       </div>
       <button class="drft" id="btnDraft2" onclick="toggleDraft()" disabled>A roda: cap corredor a prop</button>
       <button class="drft" id="btnGfx" onclick="toggleGfx()">Gràfics 3D</button>
+      <button class="drft" id="btnDet" onclick="toggleDetall()">Detall 3D</button>
       <div class="bias">
         <button onclick="simDiff(-10)">−10</button>
         <span>dificultat <b id="rvDiff">50%</b></span>
@@ -3961,6 +3962,162 @@ function applyGfx(){
   const on = gfx3d();
   const c3 = $('road3d'); if (c3) c3.style.display = on ? '' : 'none';
   const b = $('btnGfx'); if (b) b.textContent = on ? 'Gràfics 3D · toca per passar a 2D' : 'Gràfics 2D · toca per passar a 3D';
+  const q = $('btnDet'); if (q){ q.style.display = on ? '' : 'none'; q.textContent = G3HI === 'alt' ? 'Detall alt · toca per a més fluïdesa' : 'Detall mitjà · toca per a més realisme'; }
+}
+
+/* detall alt (ordinador) o mitjà (mòbil): ombres, herba i resolució */
+let G3HI = store.get('detall3d') || (window.matchMedia && matchMedia('(pointer: fine)').matches ? 'alt' : 'mitja');
+function toggleDetall(){
+  G3HI = G3HI === 'alt' ? 'mitja' : 'alt'; store.set('detall3d', G3HI);
+  applyGfx(); if (G3.renderer) g3Detail(); toast(G3HI === 'alt' ? 'Detall 3D alt' : 'Detall 3D mitjà (més fluid)');
+}
+function g3Detail(){
+  const hi = G3HI === 'alt', L = G3.sun, w = hi ? 46 : 28, m = !G3A.ready ? 1024 : hi ? 4096 : 2048, c = L.shadow.camera;
+  c.left = c.bottom = -w; c.right = c.top = w; c.updateProjectionMatrix(); G3.shW = w; G3.shM = m;
+  L.shadow.mapSize.set(m, m); if (L.shadow.map){ L.shadow.map.dispose(); L.shadow.map = null; }
+  L.shadow.normalBias = hi ? 0.03 : 0.04;
+  G3.prMax = Math.min(window.devicePixelRatio || 1, hi ? 2 : 1.5); G3.q = 0; G3.qT = 0; G3.renderer.setPixelRatio(G3.prMax);
+  if (G3.far){ G3.far.rt.dispose(); G3.far = null; } G3.farAt = null; G3.gr = null; G3.vegT = 1e9; g3Resize();
+}
+
+/* ================================================================
+   OMBRES LLUNYANES, VENT I BOIRA (comuns a tots els materials)
+   Un segon mapa d'ombres cobreix centenars de metres (arbres, cases i el relleu mateix) i només es
+   refà cada 60 m de recorregut: així cada arbre toca a terra i les valls tenen ombra sense cost constant.
+   ================================================================ */
+const G3U = { farMap: { value: null }, farM: { value: new THREE.Matrix4() }, farOn: { value: 0 }, wT: { value: 0 } };
+const g3Share = sh => { Object.assign(sh.uniforms, G3U); };
+function g3Chunks(){
+  if (G3.chunksOk) return; G3.chunksOk = true;
+  const C = THREE.ShaderChunk, re = /(getShadow\( directionalShadowMap[^;]*;\s*#endif)/;
+  if (!re.test(C.lights_fragment_begin)) return;
+  C.lights_fragment_begin = C.lights_fragment_begin.replace(re, '$1\n\t\tdirectLight.color *= g3Far();');
+  const fn = `
+uniform sampler2D farMap; uniform mat4 farM; uniform float farOn;
+float g3Far(){
+  if (farOn < 0.5) return 1.0;
+  vec3 p = (farM * vec4(-vViewPosition, 1.0)).xyz; vec2 q = abs(p.xy - 0.5) * 2.0; float w = 1.0 - smoothstep(0.86, 0.98, max(q.x, q.y));
+  #ifdef G3IMP
+  w *= 0.8;                                  // les siluetes planes no s'han d'enfosquir a si mateixes
+  #endif
+  if (w <= 0.0 || p.z > 1.0) return 1.0;
+  float t = 1.0 / float(textureSize(farMap, 0).x), z = p.z - 0.00055, s = 0.0; vec2 f = fract(p.xy / t - 0.5), b = (floor(p.xy / t - 0.5) + 0.5) * t;
+  for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++){                 // 4 mostres bilineals en una finestra de 3 x 3
+    vec2 k = vec2(float(i), float(j)); vec2 g = vec2(i < 0 ? 1.0 - f.x : i > 0 ? f.x : 1.0, j < 0 ? 1.0 - f.y : j > 0 ? f.y : 1.0);
+    s += step(z, texture2D(farMap, b + k * t).r) * g.x * g.y; }
+  return mix(1.0, s / 4.0, w);
+}
+`;
+  ['lights_lambert_pars_fragment', 'lights_physical_pars_fragment', 'lights_phong_pars_fragment', 'lights_toon_pars_fragment'].forEach(k => { const c = C[k];
+    if (!c) return; const v = 'varying vec3 vViewPosition;'; C[k] = c.includes(v) ? c.replace(v, v + fn) : fn + c; });
+  C.fog_fragment = C.fog_fragment.replace('float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );', 'float fogFactor = fogFar > 5000.0 ? 0.96 * (1.0 - exp(-max(0.0, vFogDepth - 60.0) / 7500.0)) : smoothstep( fogNear, fogFar, vFogDepth );');
+  THREE.Material.prototype.onBeforeCompile = g3Share;
+}
+function g3FarShadow(me){
+  const hi = G3HI === 'alt', W = hi ? 520 : 300;
+  if (!G3A.ready || G3.q > 3){ G3U.farOn.value = 0; return; }
+  if (!G3.farAt || (!G3.pending && (G3.farAt.full !== true || Math.hypot(me.x - G3.farAt.x, me.z - G3.farAt.z) > 60))){
+    if (!G3.far){
+      const N = hi ? 2048 : 1024, rt = new THREE.WebGLRenderTarget(N, N, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+      rt.depthTexture = new THREE.DepthTexture(N, N, THREE.UnsignedIntType); G3.far = { rt, cam: new THREE.OrthographicCamera(-W, W, W, -W, 1, 3000), M: new THREE.Matrix4() };
+      G3.farMat = G3.farMat || { solid: new THREE.MeshBasicMaterial({ colorWrite: false }), leaf: new THREE.MeshBasicMaterial({ map: G3.tex.leaves, alphaTest: 0.4, side: THREE.DoubleSide, colorWrite: false }), imp: new THREE.MeshBasicMaterial({ map: G3.mat.imp.map, alphaTest: 0.4, side: THREE.DoubleSide, colorWrite: false }) };
+    }
+    const F = G3.far, c = F.cam, r = G3.renderer, keep = new Set(), old = [], hid = [], M = G3.farMat;
+    c.position.set(me.x + G3.sunDir.x * 1500, me.y + G3.sunDir.y * 1500, me.z + G3.sunDir.z * 1500); c.lookAt(me.x, me.y, me.z); c.updateMatrixWorld(); c.updateProjectionMatrix();
+    G3.chunks.forEach(ch => { keep.add(ch.mesh); if (ch.props) keep.add(ch.props); });
+    g3UpdateVeg(me.x, me.z, true);
+    G3.SPECIES.forEach(sp => G3.veg[sp].forEach(m => { if (m && sp !== 'grass') keep.add(m); }));
+    G3.scene.children.forEach(o => { if (o.visible && !keep.has(o)){ o.visible = false; hid.push(o); } });
+    const sw = m => m === G3.mat.leaf ? M.leaf : m === G3.mat.imp ? M.imp : M.solid;
+    keep.forEach(k => k.traverse(o => { if (o.material){ old.push([o, o.material]); o.material = Array.isArray(o.material) ? o.material.map(sw) : sw(o.material); } }));
+    const au = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false; G3U.farOn.value = 0; G3U.farMap.value = null;
+    r.setRenderTarget(F.rt); r.clear(); r.render(G3.scene, c); r.setRenderTarget(null); r.shadowMap.autoUpdate = au;
+    old.forEach(([o, m]) => { o.material = m; }); hid.forEach(o => { o.visible = true; });
+    F.M.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
+    G3U.farMap.value = F.rt.depthTexture; G3.farAt = { x: me.x, z: me.z, full: !G3.pending }; G3.vegT = 1e9;
+  }
+  G3U.farOn.value = 1;
+}
+
+/* ================================================================
+   HERBA DENSA vora la carretera (només a prop de la càmera; cada 2 m de cuneta es calcula una vegada)
+   ================================================================ */
+function g3GrassGeo(){
+  const P = [], C = [], N = [], I = [];
+  for (let b = 0; b < 9; b++){
+    const a = b * 2.4 + hash(b) * 0.8, r = 0.04 + 0.17 * hash(b * 3.1), h = 0.55 + 0.45 * hash(b * 5.7), ln = 0.12 + 0.3 * hash(b * 7.9), cx = Math.cos(a) * r, cz = Math.sin(a) * r, wx = -Math.sin(a + 0.6) * 0.016, wz = Math.cos(a + 0.6) * 0.016, dx = Math.cos(a) * ln, dz = Math.sin(a) * ln, k = P.length / 3;
+    [[0, 1, 0.42], [0.55, 0.8, 0.85], [1, 0, 1.2]].forEach(([t, w, c], q) => (q < 2 ? [-1, 1] : [0]).forEach(sg => { P.push(cx + dx * t * t + wx * w * sg, h * t, cz + dz * t * t + wz * w * sg); C.push(c, c, c * 0.9); N.push(dx * 0.7, 1, dz * 0.7); }));
+    I.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); return g;
+}
+function g3GrassCell(rt, k0, side, n){
+  const S = G3.S, A = {}, out = [], o = [0, 0, 0], d = k0 * 2; g3At(d, A);
+  const k = clamp(Math.round(d / S.STEP), 0, S.m - 1); if (S.hide[k] || S.bridge[k] || S.noSh[k]) return out;
+  const clr = side > 0 ? S.clrR[k] : S.clrL[k], G = rt.G, OUT = ROAD_HALF + (G ? 2.4 : 3.4), bio = rt.biomeAt(d);
+  for (let i = 0; i < n; i++){
+    const h1 = h2(k0 * 1.37 + i * 0.71, side * 5.3 + i), h3 = h2(k0 * 3.1 - i, i * 1.9 + side), h4 = h2(i * 2.3 + k0, side * 9.1 - i * 0.37), off = ROAD_HALF + 0.42 + Math.pow(h1, 1.9) * 14;
+    const x = A.x + A.rx * side * off + A.fx * h3 * 2, z = A.z + A.rz * side * off + A.fz * h3 * 2;
+    if (clr < 34 && g3RoadDist(x, z) < ROAD_HALF + 0.4) continue;
+    const clump = fbm(x * 0.35, z * 0.35, 2); let dens = 0.62 + clump * 1.5; if (off < ROAD_HALF + 1.1) dens -= 0.22;
+    if (G){ const cv = geoCov(G, x, z); if (cv === 7) continue; if (cv === 6) dens -= 0.45; else if (cv === 2 || cv === 5) dens -= 0.12; }
+    if (h4 > dens) continue;
+    let y = g3GridH(x, z);
+    if (off < OUT){ const ex = A.x + A.rx * side * OUT, ez = A.z + A.rz * side * OUT, t = clamp((off - ROAD_HALF - 0.55) / (OUT - ROAD_HALF - 0.55), 0, 1); y = Math.max(y, G ? A.y + 0.03 + (g3GridH(ex, ez) - A.y) * t : A.y - 1.3 * t); }
+    if (y < 0.6) continue;
+    if (G) geoTone(geoCol(G, x, z, o)); else { const c = bio === 'pla' ? TCOL.dry : TCOL.garr; o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; }
+    const dry = clamp(0.5 + clump * 1.6 + (h3 - 0.5) * 0.5, 0, 1), l = 0.55 + 0.5 * (o[0] * 0.3 + o[1] * 0.6 + o[2] * 0.1) / 0.3, v = (0.8 + 0.4 * h4) * clamp(l, 0.6, 1.3);
+    out.push(x, y - 0.03, z, (0.2 + 0.3 * h3 * h3 + 0.14 * dry) * (off < ROAD_HALF + 1.2 ? 0.6 : 1), h1 * 40, (0.15 + 0.31 * dry) * v, (0.21 + 0.19 * dry) * v, (0.07 + 0.1 * dry) * v);
+  }
+  return out;
+}
+function g3Grass(rt, d){
+  const hi = G3HI === 'alt', cell = Math.floor(d / 2);
+  if (!G3.grassIM){
+    const mt = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    mt.onBeforeCompile = sh => { g3Share(sh);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float wT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 iw = instanceMatrix[3].xyz; float gd = distance(iw, cameraPosition), gs = 1.0 - smoothstep(gR.x, gR.y, gd); transformed *= gs;
+        float gu = sin(wT * 1.7 + iw.x * 0.33 + iw.z * 0.21) * 0.6 + sin(wT * 3.9 + iw.x * 1.7 - iw.z * 1.1) * 0.3; transformed.x += gu * 0.22 * position.y * position.y * gs;`);
+      sh.uniforms.gR = G3.gR; sh.vertexShader = sh.vertexShader.replace('uniform float wT;', 'uniform float wT; uniform vec2 gR;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;'); };
+    G3.gR = { value: new THREE.Vector2(20, 30) };
+    const im = G3.grassIM = new THREE.InstancedMesh(g3GrassGeo(), mt, 16000); im.frustumCulled = false; im.receiveShadow = true; im.count = 0;
+    im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(16000 * 3), 3); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.instanceColor.setUsage(THREE.DynamicDrawUsage); G3.scene.add(im);
+  }
+  const im = G3.grassIM; if (G3.q > 2){ im.visible = false; return; } im.visible = true;
+  if (G3.gr && G3.gr.cell === cell && G3.gr.rt === rt) return;
+  if (!G3.gr || G3.gr.rt !== rt) G3.gr = { rt, map: new Map() };
+  G3.gr.cell = cell; G3.gR.value.set(hi ? 36 : 18, hi ? 58 : 30);
+  const n = hi ? 170 : 85, a = cell - 9, b = cell + (hi ? 27 : 13), M = im.instanceMatrix.array, C = im.instanceColor.array, mp = G3.gr.map; let q = 0;
+  const N = Math.ceil(rt.len / 2);
+  for (let i = a; i <= b; i++) for (let sd = -1; sd <= 1; sd += 2){
+    let j = i; if (rt.loop) j = (i % N + N) % N; else if (i < 0 || i >= N) continue;
+    const key = j * 2 + (sd > 0 ? 1 : 0); let L = mp.get(key); if (!L) mp.set(key, L = g3GrassCell(rt, j, sd, n));
+    for (let t = 0; t < L.length && q < 16000; t += 8, q++){
+      const s = L[t + 3], w = 0.75 + s * 0.9, cs = Math.cos(L[t + 4]) * w, sn = Math.sin(L[t + 4]) * w, o = q * 16;
+      M[o] = cs; M[o + 1] = 0; M[o + 2] = -sn; M[o + 3] = 0; M[o + 4] = 0; M[o + 5] = s; M[o + 6] = 0; M[o + 7] = 0; M[o + 8] = sn; M[o + 9] = 0; M[o + 10] = cs; M[o + 11] = 0; M[o + 12] = L[t]; M[o + 13] = L[t + 1]; M[o + 14] = L[t + 2]; M[o + 15] = 1;
+      C[q * 3] = L[t + 5]; C[q * 3 + 1] = L[t + 6]; C[q * 3 + 2] = L[t + 7];
+    }
+  }
+  if (mp.size > 400){ for (const k of mp.keys()){ if (mp.size <= 200) break; const c = k >> 1; if (c < a || c > b) mp.delete(k); } }
+  im.count = q; im.instanceMatrix.needsUpdate = im.instanceColor.needsUpdate = true;
+}
+/* copes més plenes: es repeteixen les fulles girades i s'enfosqueix l'interior */
+function g3Fuller(g, twice){
+  const src = g.index ? g.toNonIndexed() : g, gr = src.groups.length > 1 ? src.groups : null; if (!gr) return g;
+  const A = src.attributes, b0 = gr[0], b1 = gr[1], nb = b0.count, nl = b1.count, n = nb + nl * (twice ? 2 : 1);
+  const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), U = new Float32Array(n * 2);
+  const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9]; for (let i = 0; i < nl; i++) for (let c = 0; c < 3; c++){ const v = A.position.getComponent(b1.start + i, c); mn[c] = Math.min(mn[c], v); mx[c] = Math.max(mx[c], v); }
+  const ce = [0, 1, 2].map(c => (mn[c] + mx[c]) / 2), ra = [0, 1, 2].map(c => Math.max(0.1, (mx[c] - mn[c]) / 2));
+  const cp = (i, j, ro, k, leaf) => { const cs = Math.cos(ro), sn = Math.sin(ro); let x = A.position.getX(j), y = A.position.getY(j), z = A.position.getZ(j), a = A.normal.getX(j), e = A.normal.getY(j), f = A.normal.getZ(j);
+    if (ro){ x -= ce[0]; z -= ce[2]; [x, z] = [(x * cs - z * sn) * k + ce[0], (x * sn + z * cs) * k + ce[2]]; y = ce[1] + (y - ce[1]) * k; [a, f] = [a * cs - f * sn, a * sn + f * cs]; }
+    let ao = 1; if (leaf){ const r = Math.hypot((x - ce[0]) / ra[0], (y - ce[1]) / ra[1] * 0.8, (z - ce[2]) / ra[2]), h = clamp((y - mn[1]) / (mx[1] - mn[1] || 1), 0, 1); ao = (0.5 + 0.55 * sstep(0.35, 1, r)) * (0.72 + 0.38 * h); }
+    P.set([x, y, z], i * 3); N.set([a, e, f], i * 3); const co = A.color; C.set(co ? [co.getX(j) * ao, co.getY(j) * ao, co.getZ(j) * ao] : [ao, ao, ao], i * 3); if (A.uv){ U[i * 2] = A.uv.getX(j); U[i * 2 + 1] = A.uv.getY(j); } };
+  for (let i = 0; i < nb; i++) cp(i, b0.start + i, 0, 1, false);
+  for (let i = 0; i < nl; i++){ cp(nb + i, b1.start + i, 0, 1, true); if (twice) cp(nb + nl + i, b1.start + i, 0.9, 0.93, true); }
+  const o = new THREE.BufferGeometry(); o.setAttribute('position', new THREE.BufferAttribute(P, 3)); o.setAttribute('normal', new THREE.BufferAttribute(N, 3)); o.setAttribute('color', new THREE.BufferAttribute(C, 3)); o.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  o.addGroup(0, nb, 0); o.addGroup(nb, n - nb, 1); o.computeBoundingSphere(); return o;
 }
 
 /* ---------- utilitats ---------- */
@@ -4091,6 +4248,7 @@ function g3TexturesA(){
   });
   T.groundN.dispose(); T.groundN = mk('groundN', false, true);
   T.tgrass = mk('tgrass', true, true); T.tsoil = mk('tsoil', true, true); T.trock = mk('trock', true, true);
+  if (G3A.img.cliff) T.cliff = mk('cliff', true, true);
   T.leaves = mk('leaves', true, false);
   T.sky = mk('sky', true, false); T.sky.wrapS = THREE.RepeatWrapping; T.sky.generateMipmaps = false; T.sky.minFilter = THREE.LinearFilter; T.sky.anisotropy = 1;
 }
@@ -4136,7 +4294,7 @@ function g3EnvA(){
 function g3TerrainMatA(){
   const T = G3.tex, mt = new THREE.MeshLambertMaterial({ vertexColors: true });
   mt.onBeforeCompile = sh => {
-    Object.assign(sh.uniforms, { tG: { value: T.tgrass }, tS: { value: T.tsoil }, tR: { value: T.trock }, tN: { value: T.groundN },
+    g3Share(sh); Object.assign(sh.uniforms, { tG: { value: T.tgrass }, tS: { value: T.tsoil }, tR: { value: T.trock }, tN: { value: T.groundN },
       mG: { value: new THREE.Vector3(...G3A.meta.terrain.tgrass) }, mS: { value: new THREE.Vector3(...G3A.meta.terrain.tsoil) }, mR: { value: new THREE.Vector3(...G3A.meta.terrain.trock) } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 splat; varying vec3 vSplat; varying vec3 vWP; varying vec3 vWN;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSplat = splat; vWP = position; vWN = normal;');
@@ -4165,7 +4323,7 @@ function g3Impostors(){
   const lit = o => { const m = new THREE.MeshBasicMaterial(Object.assign({ vertexColors: true }, o)); m.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vNi;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvNi = normal;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vNi;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 0.62 + 0.55 * max(0.0, dot(normalize(vNi), vec3(0.3, 0.86, 0.41)));'); }; return m; };
-  const bark = lit({}), leaf = lit({ map: G3.tex.leaves, alphaTest: 0.4, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.3) });
+  const bark = lit({}), leaf = lit({ map: G3.tex.leaves, alphaTest: 0.4, side: THREE.DoubleSide, color: new THREE.Color(1.6, 1.58, 1.4) });
   const old = r.getClearColor(new THREE.Color()), oa = r.getClearAlpha(), tm = r.toneMapping; r.toneMapping = THREE.NoToneMapping;
   r.setClearColor(0x55663a, 0); r.setRenderTarget(rt); r.clear(); const ac = r.autoClear; r.autoClear = false;
   K.forEach((k, i) => {
@@ -4176,26 +4334,56 @@ function g3Impostors(){
   return rt.texture;
 }
 function g3MaterialsA(){
+  ['pine', 'olive', 'carob', 'cypress', 'shrub'].forEach(k => [0, 1].forEach(l => { G3A.geo[k + l] = g3Fuller(G3A.geo[k + l], l === 0 || k !== 'cypress'); }));
   const T = G3.tex, M = G3.mat;
   M.terrain = g3TerrainMatA();
   M.road.map = T.road; M.road.normalMap = T.roadN; M.road.normalScale.set(0.6, 0.6); M.road.roughness = 0.88; M.road.envMapIntensity = 0.35;
   M.dirt.map = T.dirt; M.dirt.normalMap = T.dirtN; M.stone.map = T.stone; M.stone.normalMap = T.stoneN;
   M.metal.envMapIntensity = 0.8;
   M.bark = new THREE.MeshLambertMaterial({ vertexColors: true });
-  M.leaf = new THREE.MeshLambertMaterial({ map: T.leaves, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(1.35, 1.35, 1.3) });
+  M.leaf = new THREE.MeshLambertMaterial({ map: T.leaves, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(1.6, 1.58, 1.4) });
   M.imp = new THREE.MeshLambertMaterial({ map: g3Impostors(), alphaTest: 0.42, color: new THREE.Color(1.2, 1.2, 1.15), side: THREE.DoubleSide });
+  // roca calcària: la mateixa textura del terreny, projectada pels tres costats
+  M.rock = new THREE.MeshLambertMaterial({ vertexColors: true });
+  M.rock.onBeforeCompile = sh => { g3Share(sh); sh.uniforms.tR = { value: T.trock };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP; varying vec3 vRN;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vRN = normal; vRP = position;
+      #ifdef USE_INSTANCING
+        float rs = length(instanceMatrix[0].xyz); vRP = position * rs + instanceMatrix[3].xyz * vec3(0.37, 0.0, 0.61);
+      #endif`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP; varying vec3 vRN; uniform sampler2D tR;').replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 rw = pow(abs(normalize(vRN)), vec3(4.0)); rw /= rw.x + rw.y + rw.z;
+      vec3 rc = texture2D(tR, vRP.zy / 2.6).rgb * rw.x + texture2D(tR, vRP.xz / 2.6).rgb * rw.y + texture2D(tR, vRP.xy / 2.6).rgb * rw.z;
+      diffuseColor.rgb = rc * 1.15 * clamp(dot(diffuseColor.rgb, vec3(1.35)), 0.35, 1.5);`); };
+  // asfalt: més clar i gastat, amb pedaços, taques i terra a les vores
+  M.road.onBeforeCompile = sh => { g3Share(sh); sh.uniforms.tR = { value: T.trock };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP; uniform sampler2D tR;').replace('#include <color_fragment>', `#include <color_fragment>
+      float a1 = texture2D(tR, vRP.xz / 37.0).g / 0.43, a2 = texture2D(tR, vRP.zx / 9.1).g / 0.43, a3 = texture2D(tR, vRP.xz / 2.3).g / 0.43;
+      diffuseColor.rgb = (diffuseColor.rgb * 1.25 + vec3(0.021, 0.02, 0.018)) * (0.62 + 0.24 * a1 + 0.16 * a2);
+      diffuseColor.rgb *= mix(1.0, 0.62, smoothstep(1.18, 1.24, a1 * 0.7 + a2 * 0.3) * 0.7);
+      float ed = min(vMapUv.x, 1.0 - vMapUv.x) * 6.0 + (a3 - 1.0) * 0.16 + (a2 - 1.0) * 0.2;
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.25, 0.18) * (0.6 + 0.4 * a3), (1.0 - smoothstep(0.02, 0.17, ed)) * 0.85);`); };
   // fulles: vora suavitzada (alpha to coverage), sense aprimar-se de lluny, i llum que travessa la fulla
   [[M.leaf, 0.42], [M.imp, 0.42]].forEach(([m, cut]) => {
-    m.alphaTest = 0; m.alphaToCoverage = true;
-    m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader
-      .replace('#include <alphatest_fragment>', `vec2 tx = vMapUv * vec2(textureSize(map, 0)); float mip = max(0.0, 0.5 * log2(max(dot(dFdx(tx), dFdx(tx)), dot(dFdy(tx), dFdy(tx)))));
+    m.alphaTest = 0; m.alphaToCoverage = true; if (m === M.imp) m.defines = { G3IMP: 1 };
+    m.onBeforeCompile = sh => { g3Share(sh);
+      if (m === M.leaf) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float wT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+        #ifdef USE_INSTANCING
+          vec3 iw = instanceMatrix[3].xyz; float wa = max(0.0, position.y) * 0.012;
+          transformed.x += (sin(wT * 1.1 + iw.x * 0.13 + iw.z * 0.09) + 0.5 * sin(wT * 3.3 + position.y * 2.0 + position.x * 3.0 + iw.x)) * wa;
+          transformed.z += (cos(wT * 0.9 + iw.z * 0.15) + 0.5 * sin(wT * 2.9 + position.z * 3.0 + iw.z)) * wa;
+        #endif`);
+      sh.fragmentShader = sh.fragmentShader
+      .replace('#include <alphatest_fragment>', `diffuseColor.rgb *= mix(0.72, 1.3, smoothstep(0.02, 0.32, dot(diffuseColor.rgb, vec3(0.3, 0.6, 0.1))));
+        vec2 tx = vMapUv * vec2(textureSize(map, 0)); float mip = max(0.0, 0.5 * log2(max(dot(dFdx(tx), dFdx(tx)), dot(dFdy(tx), dFdy(tx)))));
         ${m === M.imp ? 'diffuseColor.rgb /= max(diffuseColor.a, 0.04);' : ''}
         diffuseColor.a = clamp((diffuseColor.a * (1.0 + mip * 0.28) - ${cut}) / max(fwidth(diffuseColor.a), 0.0001) + 0.5, 0.0, 1.0); if (diffuseColor.a < 0.05) discard;`)
       .replace('#include <normal_fragment_begin>', `vec3 upV = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-        vec3 normal = normalize(normalize(vNormal) + upV * ${m === M.imp ? '1.3' : '0.45'}); vec3 nonPerturbedNormal = normal;`)
+        vec3 normal = normalize(normalize(vNormal) + upV * ${m === M.imp ? '0.9' : '0.45'}); vec3 nonPerturbedNormal = normal;`)
       .replace('#include <opaque_fragment>', `#if NUM_DIR_LIGHTS > 0
         float thru = pow(max(0.0, dot(normalize(-vViewPosition), directionalLights[0].direction)), 3.0) * 0.35 + 0.10;
-        outgoingLight += diffuseColor.rgb * directionalLights[0].color * thru * RECIPROCAL_PI * vec3(1.0, 1.05, 0.55);
+        outgoingLight += g3Far() * diffuseColor.rgb * directionalLights[0].color * thru * RECIPROCAL_PI * vec3(1.0, 1.05, 0.55);
       #endif
       #include <opaque_fragment>`); };
   });
@@ -4221,7 +4409,7 @@ function g3VegGeosA(){
   G3.SPECIES.forEach(sp => {
     G3.veg[sp] = G[sp].map((g, lod) => {
       if (!g) return null;
-      const mat = lod === 2 ? M.imp : sp === 'grass' ? M.leaf : sp === 'rock' ? M.bark : [M.bark, M.leaf];
+      const mat = lod === 2 ? M.imp : sp === 'grass' ? M.leaf : sp === 'rock' ? M.rock : [M.bark, M.leaf];
       const im = new THREE.InstancedMesh(g, mat, sp === 'grass' ? G3_GRASS_MAX : CAP[lod]);
       im.count = 0; im.frustumCulled = false;
       im.castShadow = lod === 0 && sp !== 'grass'; im.receiveShadow = lod < 2;
@@ -4241,6 +4429,7 @@ const G3_GRASS_MAX = 6000;
 function g3Init(){
   if (G3.renderer || G3.failed) return !!G3.renderer;
   try {
+    g3Chunks();
     const cv = $('road3d');
     const r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
     G3.prMax = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -4270,7 +4459,7 @@ function g3Init(){
     sc.add(sun); sc.add(sun.target); G3.sun = sun;
     g3Textures(); if (G3A.ready) g3TexturesA();
     g3Materials(); if (G3A.ready){ g3MaterialsA(); g3SkyA(); }
-    g3VegGeos();
+    g3VegGeos(); g3Detail();
     G3.tmp = { a: {}, b: {}, c: {}, d: {}, v: new THREE.Vector3(), info: {} };
     G3.camPos = new THREE.Vector3(); G3.camLook = new THREE.Vector3(); G3.camInit = false;
     G3.ok = true;
@@ -4486,7 +4675,142 @@ async function geoLoad(id){
   // edificis per caselles (les mateixes que els trams de terreny)
   G.bc = new Map();
   for (let i = 0; i < g.bld.c; i++){ const k = Math.floor(G.bld[i * 6] / 2 / CH) * 10007 + Math.floor(-G.bld[i * 6 + 1] / 2 / CH); if (!G.bc.has(k)) G.bc.set(k, []); G.bc.get(k).push(i); }
+  try {                                                         // elements del mapa: penyals, marges, carrers, arbres, cims
+    const rx = await fetch('assets/roads/' + id + '.x.bin'); if (rx.ok) geoExtra(G, await new Response(rx.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  } catch(e){ console.info('Sense elements del mapa:', e.message); G.x = null; }
   GEO.cache.set(id, G); return G;
+}
+const geoKey = (x, z) => Math.floor(x / CH) * 10007 + Math.floor(z / CH);
+function geoExtra(G, buf){
+  const hl = new DataView(buf).getUint32(0, true), X = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+  G.mask = Object.assign(X.m, { a: new Uint8Array(buf, 4 + hl, X.m.nx * X.m.ny) });
+  G.cseg = new Map(); G.cl = new Map(); G.wl = new Map(); G.rd = new Map(); G.tr = new Map(); G.pw = new Map(); G.x = X;
+  const add = (M, x, z, v) => { const k = geoKey(x, z); if (!M.has(k)) M.set(k, []); M.get(k).push(v); };
+  X.cl.forEach(l => { const p = []; for (let i = 0; i < l.length; i += 2) p.push([l[i] / 10, -l[i + 1] / 10]); geoCliff(G, p); });
+  X.wl.forEach(l => { if (l[0] > 1) return; for (let i = 1; i + 3 < l.length; i += 2){ const ax = l[i] / 10, az = -l[i + 1] / 10, bx = l[i + 2] / 10, bz = -l[i + 3] / 10, L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.round(L / 4));
+    for (let q = 0; q < n; q++){ const u = q / n, v = (q + 1) / n, x0 = ax + (bx - ax) * u, z0 = az + (bz - az) * u, x1 = ax + (bx - ax) * v, z1 = az + (bz - az) * v; add(G.wl, (x0 + x1) / 2, (z0 + z1) / 2, [x0, z0, x1, z1, l[0]]); } } });
+  X.rd.forEach(l => { const w = l[0] / 20, p = geoResample(l.slice(2).map((v, i) => i % 2 ? -v / 10 : v / 10), 3); for (let i = 0; i + 1 < p.length; i += 12){ const c = p.slice(i, i + 13); const m = c[c.length >> 1]; add(G.rd, m[0], m[1], { w, dirt: l[1], p: c }); } });
+  for (let i = 0; i < X.tr.length; i += 2) add(G.tr, X.tr[i] / 10, -X.tr[i + 1] / 10, [X.tr[i] / 10, -X.tr[i + 1] / 10]);
+  for (let i = 0; i < X.pw.length; i += 2) add(G.pw, X.pw[i] / 10, -X.pw[i + 1] / 10, [X.pw[i] / 10, -X.pw[i + 1] / 10]);
+}
+/* polilínia → punts cada «st» metres amb la normal (cap a l'esquerra) */
+function geoResample(f, st){
+  const P = []; for (let i = 0; i < f.length; i += 2) P.push([f[i], f[i + 1]]);
+  const o = []; let left = 0;
+  for (let i = 0; i + 1 < P.length; i++){ const dx = P[i + 1][0] - P[i][0], dz = P[i + 1][1] - P[i][1], L = Math.hypot(dx, dz); if (L < 1e-3) continue; let d = left; for (; d < L; d += st) o.push([P[i][0] + dx * d / L, P[i][1] + dz * d / L]); left = d - L; }
+  const e = P[P.length - 1]; if (!o.length || Math.hypot(o[o.length - 1][0] - e[0], o[o.length - 1][1] - e[1]) > st * 0.3) o.push(e.slice());
+  o.forEach((p, i) => { const a = o[Math.max(0, i - 1)], b = o[Math.min(o.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1; p[2] = dz / L; p[3] = -dx / L; });
+  return o;
+}
+/* penyal: línia amb la part alta a l'esquerra i la baixa a la dreta (com a OpenStreetMap). El model de 30 m
+   l'havia convertit en un pendent suau: aquí es torna a fer el salt i s'hi posa una paret de roca */
+function geoCliff(G, pts, H0){
+  const p = geoResample(pts.flat(), 3); if (p.length < 3) return;
+  const D = (x, z) => geoDem(G.dem, x, z); let dir = 0;
+  p.forEach(q => { q[4] = D(q[0] + q[2] * 25, q[1] + q[3] * 25) - D(q[0] - q[2] * 25, q[1] - q[3] * 25); dir += q[4]; });
+  if (dir < 0 && !H0) p.forEach(q => { q[2] *= -1; q[3] *= -1; q[4] *= -1; });
+  p.forEach((q, i) => { const e = Math.min(1, Math.min(i, p.length - 1 - i) / 4 + 0.25); q[4] = (H0 || clamp(q[4] * 0.9, 5, 42)) * e; });
+  for (let i = 0; i < p.length; i++){ const k = Math.floor(p[i][0] / 30) * 100003 + Math.floor(p[i][1] / 30); if (!G.cseg.has(k)) G.cseg.set(k, []); G.cseg.get(k).push(p[i]); }
+  for (let i = 0; i + 1 < p.length; i += 12){ const c = p.slice(i, i + 13), m = c[c.length >> 1], k = geoKey(m[0], m[1]); if (!G.cl.has(k)) G.cl.set(k, []); G.cl.get(k).push(c); }
+}
+const CLF = { off: 0, inf: 0, t: 0 };
+function geoCliffAt(G, x, z){
+  CLF.off = CLF.inf = CLF.t = 0; if (!G.cseg || !G.cseg.size) return CLF;
+  const i = Math.floor(x / 30), j = Math.floor(z / 30); let b = 625, q = null;
+  for (let a = -1; a <= 1; a++) for (let c = -1; c <= 1; c++){ const L = G.cseg.get((i + a) * 100003 + j + c); if (L) for (let k = 0; k < L.length; k++){ const dx = x - L[k][0], dz = z - L[k][1], d = dx * dx + dz * dz; if (d < b){ b = d; q = L[k]; } } }
+  if (q){ const d = Math.sqrt(b), t = (x - q[0]) * q[2] + (z - q[1]) * q[3], w = 1 - d / 25; CLF.off = clamp((t - 3.6) / 1.2, -1, 1) * q[4] / 2 * w; CLF.inf = w; CLF.t = t; }
+  return CLF;
+}
+/* precipici del Salt de la Bella Dona: el model de 30 m barreja la penya i el buit; a la dreta de la carretera
+   el terreny cau cap al torrent. Torna la cota del terreny (m) o la mateixa «dem» si és fora del tram */
+function geoDrop(G, x, z, dem, roadE, rd, dist){
+  const D = G.drop; if (rd < D.d0 || rd > D.d1 || dist > 140) return dem;
+  const A = D.A || (D.A = {}); g3At(rd, A); if ((x - A.x) * A.rx + (z - A.z) * A.rz <= 0) return dem;
+  const w = sstep(D.d0, D.d0 + 16, rd) * (1 - sstep(D.d1 - 26, D.d1, rd)) * (1 - sstep(60, 140, dist)); if (w <= 0) return dem;
+  const lay = 5.4 + 5 * sstep(6008, 6018, rd) * (1 - sstep(6036, 6046, rd)), o = Math.max(0, dist - lay), dr = geoDem(G.dem, A.x, A.z);
+  const g = Math.min(-Math.min(30, o * 2.1), dem - dr);
+  D.w = w; return dem + (roadE + (o > 0 ? g : -0.2) - dem) * w;
+}
+function geoMask(G, x, z){ const m = G.mask; if (!m) return 0; const i = Math.round((x - m.x0) / m.st), j = Math.round((m.y1 + z) / m.st); return i < 0 || j < 0 || i >= m.nx || j >= m.ny ? 0 : m.a[j * m.nx + i]; }
+/* llocs concrets que el mapa no detalla prou */
+function geoPlaces(rt){
+  const G = rt.G; if (G.placed || !G.cseg) return; G.placed = true; G.big = new Map(); G.force = [];
+  const line = (d0, d1, off, rev) => { const p = [], A = {}; for (let d = d0; d <= d1; d += 4){ g3At(d, A); p.push([A.x + A.rx * off, A.z + A.rz * off]); } return rev ? p.reverse() : p; };
+  if (rt.geo === 'lluc'){                                       // es Salt de la Bella Dona: paret a l'esquerra, muret i precipici a la dreta
+    const near = line(6004, 6200, 0), hit = q => near.some(r => Math.hypot(r[0] - q[0], r[1] - q[1]) < 30);      // aquí mana aquest dibuix, no el del mapa
+    G.cseg.forEach((L, k) => G.cseg.set(k, L.filter(q => !hit(q)))); G.cl.forEach((L, k) => G.cl.set(k, L.filter(c => !c.some(hit))));
+    geoCliff(G, line(6018, 6196, -(ROAD_HALF + 2.7)), 19);
+    G.drop = { d0: 6002, d1: 6222, dem: new Map() };
+    G.force.push([1, 6080, 6204]);
+  }
+  (G.x.rw || []).forEach(w => { if (w[2] - w[1] > 12) G.force.push(w); });
+}
+/* malles d'un tram: penyals, marges, carrers i camins, pals */
+function geoMap(G, key, grp){
+  const M = G3.mat, V = () => ({ p: [], c: [], u: [], i: [] }), put = (o, mat, cast) => { if (!o.i.length) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(o.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(o.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(o.u, 2)); g.setIndex(o.i); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.castShadow = cast; m.receiveShadow = true; grp.add(m); };
+  const cl = V();
+  (G.cl.get(key) || []).forEach(L => {
+    const R0 = 8; let prev = -1;
+    L.forEach((q, i) => {
+      const [x, z, nx, nz] = q, near = g3RoadDist(x, z); if (near < ROAD_HALF + 1.2){ prev = -1; return; }
+      const lo = g3GridH(x - nx * 4.5, z - nz * 4.5) - 1.5, hi = g3GridH(x + nx * 4, z + nz * 6.5) + 0.5; if (hi - lo < 3.2){ prev = -1; return; }
+      const b = cl.p.length / 3, room = near < 12 ? clamp(near - ROAD_HALF - 0.9, 0, 3) : 3;
+      for (let r = 0; r < R0; r++){ let t = r / (R0 - 1); const y = lo + (hi - lo) * t, n = fbm(x * 0.13 + z * 0.09, y * 0.11, 3), n2 = fbm(x * 0.5 - z * 0.4, y * 0.35, 2), e = Math.min(1, t * 4, 1) * Math.min(1, (1 - t) * 5), out = -Math.min(room, 1.9 * (1 - t) + 0.3) + (n * 3.4 + n2 * 1.1) * e * (room / 3 * 0.75 + 0.25) + t * t * 2.6;
+        let o2 = out; for (let k = 0; k < 9 && o2 > -room - 0.2 && r < R0 - 1 && g3GridH(x + nx * (o2 + 0.35), z + nz * (o2 + 0.35)) > y - 0.15; k++) o2 -= 0.45;   // sempre per davant del terreny
+        cl.p.push(x + nx * o2, y, z + nz * o2); const st = 0.36 + 0.2 * clamp(0.5 + n * 1.4, 0, 1) - 0.1 * clamp(fbm(x * 0.7 + z * 0.6, y * 0.04, 2) * 2, 0, 1) - (t < 0.15 ? 0.06 : 0); cl.c.push(st * 1.05, st * 1.0, st * 0.92); cl.u.push(0, 0); }
+      if (prev >= 0) for (let r = 0; r < R0 - 1; r++){ const a = prev + r, c = b + r; cl.i.push(a, a + 1, c, a + 1, c + 1, c); }
+      prev = b;
+    });
+  });
+  put(cl, g3CliffMat(), true);
+  // marges i murs
+  const walls = [], box = G3.geo.wallBox || (G3.geo.wallBox = g3WallBox());
+  (G.wl.get(key) || []).forEach(([x0, z0, x1, z1, t]) => {
+    const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, d = g3RoadDist(mx, mz); if (d < ROAD_HALF + 2.6 || geoMask(G, mx, mz) === 5) return;
+    const a = g3GridH(x0, z0), b = g3GridH(x1, z1), L = Math.hypot(x1 - x0, z1 - z0), h = t ? 1.15 : 1.35;
+    walls.push({ g: box, m: M4(mx, (a + b) / 2 + h / 2 - 0.35, mz, 0, Math.atan2(-(z1 - z0), x1 - x0), Math.atan2(b - a, L), L * 1.03, h, 0.5) });
+  });
+  if (walls.length){ const m = new THREE.Mesh(mergeGeo(walls), M.stone); m.castShadow = m.receiveShadow = true; grp.add(m); }
+  // carrers i camins
+  const rp = V(), rt = V();
+  (G.rd.get(key) || []).forEach(r => { const o = r.dirt ? rt : rp; let prev = -1;
+    r.p.forEach(([x, z, nx, nz]) => { const d = g3RoadDist(x, z); if (d < ROAD_HALF - 0.4){ prev = -1; return; }
+      const b = o.p.length / 3, yc = d < 9 ? null : g3GridH(x, z);
+      [-1, 0, 1].forEach(sg => { const X = x + nx * r.w * sg, Z = z + nz * r.w * sg; let y = g3GridH(X, Z); if (yc != null) y = Math.max(y, yc - 0.1); o.p.push(X, y + 0.13, Z); o.u.push(X / 2.5, Z / 2.5); const e = r.dirt ? 0.75 : sg ? 0.85 : 1; o.c.push(e, e, e); });
+      if (prev >= 0) for (let q = 0; q < 2; q++) o.i.push(prev + q, prev + q + 1, b + q, prev + q + 1, b + q + 1, b + q);
+      prev = b; }); });
+  if (!M.street){
+    M.street = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    M.street.onBeforeCompile = sh => { g3Share(sh); sh.uniforms.tR = { value: G3.tex.trock }; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRP = position;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP; uniform sampler2D tR;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= vec3(0.125, 0.12, 0.112) * (0.4 + 0.35 * texture2D(tR, vRP.xz / 17.0).g / 0.43 + 0.25 * texture2D(tR, vRP.zx / 1.9).g / 0.43);'); };
+    M.path = M.dirt.clone(); M.path.vertexColors = true; M.path.side = THREE.DoubleSide; M.path.polygonOffset = true; M.path.polygonOffsetFactor = -2; M.path.polygonOffsetUnits = -2; M.path.normalMap = null;
+  }
+  put(rp, M.street, false); put(rt, M.path, false);
+  const poles = [], cyl = G3.geo.cyl || (G3.geo.cyl = new THREE.CylinderGeometry(0.1, 0.15, 1, 6)), bx = G3.geo.box || (G3.geo.box = new THREE.BoxGeometry(1, 1, 1));
+  (G.pw.get(key) || []).forEach(([x, z]) => { if (g3RoadDist(x, z) < ROAD_HALF + 0.8) return; const y = g3GridH(x, z), c = [0.27, 0.2, 0.14]; poles.push({ g: cyl, m: M4(x, y + 4, z, 0, 0, 0, 1, 9, 1), c }, { g: bx, m: M4(x, y + 8, z, 0, hash(x) * 3, 0, 1.6, 0.1, 0.1), c }); });
+  if (poles.length){ const m = new THREE.Mesh(mergeGeo(poles), M.vc); m.castShadow = true; grp.add(m); }
+}
+function g3WallBox(){ const g = new THREE.BoxGeometry(1, 1, 1), u = g.attributes.uv; for (let i = 0; i < 8; i++) u.setX(i, u.getX(i) * 0.13); for (let i = 8; i < 16; i++) u.setY(i, u.getY(i) * 0.5); return g; }
+/* noms dels cims que es veuen al davant */
+function geoPeaks(c, W, H, dpr){
+  const rt = G3.rt, G = rt.G; if (!G || !G.x || !G.x.pk) return;
+  const C = G3.camera, v = G3.tmp.v, now = Date.now();
+  if (!G.pkv || now - G.pkT > 1500){                            // quins es veuen? línia de visió sobre el model del terreny
+    G.pkT = now; G.pkv = [];
+    const h = (x, z) => { const d = G.dem, i = (x - d.x0) / d.st, j = (d.y1 + z) / d.st; if (i > 1 && j > 1 && i < d.nx - 2 && j < d.ny - 2) return geoDem(d, x, z); const f = G.far; return geoDem(f, x, z); };
+    G.x.pk.forEach(p => { if (/espol|^xaragall/i.test(p[3])) return; const x = p[0], z = -p[1], y = Math.max(h(x, z), 1), L = Math.hypot(x - C.position.x, z - C.position.z); if (L < 250 || L > 4500) return;
+      for (let t = 0.06; t < 0.86; t += 0.045) if (h(C.position.x + (x - C.position.x) * t, C.position.z + (z - C.position.z) * t) * VEX3 > C.position.y + (y * VEX3 - C.position.y) * t + 22) return;
+      G.pkv.push({ x, z, y, n: p[3], e: p[2], L, s: (y * VEX3 - C.position.y) / L }); });
+    G.pkv.sort((a, b) => b.s - a.s); G.pkv.length = Math.min(G.pkv.length, 14);
+  }
+  const used = []; c.textAlign = 'center'; let k = 0;
+  for (const p of G.pkv){
+    v.set(p.x, p.y * VEX3 + 4, p.z).project(C); if (v.z > 1) continue; const x = (v.x * 0.5 + 0.5) * W, y = (-v.y * 0.5 + 0.5) * H; if (x < W * 0.05 || x > W * 0.8 || y < 40 * dpr || y > H * 0.5) continue;
+    const f = 11 * dpr; c.font = '600 ' + f + 'px "Chakra Petch", system-ui, sans-serif'; const tx = p.n.charAt(0).toUpperCase() + p.n.slice(1) + (p.e ? ' · ' + p.e + ' m' : ''), w = c.measureText(tx).width + 8 * dpr, ty = Math.max(48 * dpr, y - 20 * dpr);
+    if (x - w / 2 < 4 || x + w / 2 > W - 80 * dpr && ty < 105 * dpr || used.some(u => Math.abs(u[0] - x) < (u[2] + w) / 2 && Math.abs(u[1] - ty) < f * 1.6)) continue; used.push([x, ty, w]);
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = dpr; c.beginPath(); c.moveTo(x, ty + 4 * dpr); c.lineTo(x, Math.max(y, ty + 4 * dpr)); c.stroke();
+    c.lineWidth = 3 * dpr; c.strokeStyle = 'rgba(8,14,20,.65)'; c.strokeText(tx, x, ty); c.fillStyle = '#fff'; c.fillText(tx, x, ty); if (++k >= 3) break;
+  }
 }
 /* alçada del model del terreny (m): B-spline quadràtica, sense arestes entre cel·les */
 function geoDem(m, x, z){
@@ -4514,7 +4838,7 @@ function geoMountains(rt){
   if (!G3.mat.mount){
     G3.mountU = { sat: { value: null }, satR: { value: new THREE.Vector4() }, hole: { value: 700 }, eye: { value: new THREE.Vector3() } };
     G3.mat.mount = new THREE.MeshLambertMaterial({ vertexColors: true });
-    G3.mat.mount.onBeforeCompile = sh => {
+    G3.mat.mount.onBeforeCompile = sh => { g3Share(sh);
       Object.assign(sh.uniforms, G3.mountU, { tR: { value: G3.tex.trock || G3.tex.ground } });
       sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvMP = position;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMP; uniform float hole; uniform vec3 eye; uniform sampler2D tR, sat; uniform vec4 satR;')
@@ -4594,9 +4918,56 @@ function geoTown(G, list, yAt){
   return grp;
 }
 /* rètols dels llocs coneguts i far de Formentor */
+/* penya solta vora la carretera (d0..d1 al llarg, des de «off» i de gruix «w»): malla amb volum propi */
+function geoRock(d0, d1, off, w, h){
+  const A = {}, p = [], c = [], u = [], id = [], NL = 28, NR = 18, len = d1 - d0;
+  for (let i = 0; i <= NL; i++){
+    const t = i / NL, end = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 3.5)), 0.6); g3At(d0 + len * t, A);
+    const top = h * (0.35 + 0.65 * end) * (0.82 + 0.3 * fbm(t * 5 + d0, 1.7, 2) + 0.18 * Math.sin(t * 9 + 1));
+    for (let j = 0; j <= NR; j++){
+      const a = Math.PI * j / NR, ca = -Math.cos(a), sa = Math.sin(a), X = Math.sign(ca) * Math.pow(Math.abs(ca), 0.45), Y = Math.pow(sa, 0.5);
+      let y = -3 + (top + 3) * Y, o = off + w / 2 + X * w / 2 * (0.3 + 0.7 * end) * (1 - 0.28 * Math.max(0, Y - 0.4));
+      const n = fbm((d0 + len * t) * 0.32, y * 0.3 + j * 0.02, 3), n2 = fbm((d0 + len * t) * 0.9, y * 0.8 + X * 2, 2);
+      o += (n * 1.5 + n2 * 0.5) * (X < 0 ? 0.6 : 1); y += (n2 * 0.9 + n * 0.8) * sa; o = Math.max(off - 0.3, o);
+      p.push(A.x + A.rx * o, A.y + y, A.z + A.rz * o); u.push(0, 0); const st = 0.36 + 0.2 * clamp(0.5 + n * 1.4, 0, 1) - 0.08 * clamp(n2 * 2, 0, 1); c.push(st * 1.05, st, st * 0.92);
+    }
+  }
+  for (let i = 0; i < NL; i++) for (let j = 0; j < NR; j++){ const a = i * (NR + 1) + j, b = a + NR + 1; id.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(id); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, g3CliffMat()); m.castShadow = m.receiveShadow = true; return m;
+}
+function g3CliffMat(){                                           // penya: textura pròpia pels tres costats, amb relleu
+  const M = G3.mat; if (M.cliff) return M.cliff;
+  const t = G3.tex.cliff; if (!t){ M.cliff = M.rock.clone(); M.cliff.onBeforeCompile = M.rock.onBeforeCompile; M.cliff.side = THREE.DoubleSide; return M.cliff; }
+  M.cliff = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  M.cliff.onBeforeCompile = sh => { g3Share(sh); sh.uniforms.tR = { value: t };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRP; varying vec3 vRN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRN = normal; vRP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vRP; varying vec3 vRN; uniform sampler2D tR;
+      vec3 rockAt(float s){ vec3 w = pow(abs(normalize(vRN)), vec3(5.0)); w /= w.x + w.y + w.z; return texture2D(tR, vRP.zy / s).rgb * w.x + texture2D(tR, vRP.xz / s).rgb * w.y + texture2D(tR, vRP.xy / s).rgb * w.z; }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      vec3 rA = rockAt(9.0), rB = rockAt(3.1), rC = rockAt(31.0); float rL = rA.g * 1.0 + rB.g * 0.35;
+      diffuseColor.rgb = rA * (0.72 + 0.6 * rB.g) * (0.55 + 0.85 * rC) * 1.5 * clamp(dot(diffuseColor.rgb, vec3(1.0)), 0.5, 1.5);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec3 sx = dFdx(vViewPosition), sy = dFdy(vViewPosition), r1 = cross(sy, normal), r2 = cross(normal, sx); float dt = dot(sx, r1);
+        vec3 gr = sign(dt) * (dFdx(rL) * r1 + dFdy(rL) * r2) * 0.55; normal = normalize(abs(dt) * normal + gr); }`); };
+  return M.cliff;
+}
 function geoMarks(rt, grp){
-  const A = G3.tmp.c;
-  rt.marks.forEach(([d, txt]) => {
+  const A = G3.tmp.c, G = rt.G, more = [], seen = new Set();
+  if (rt.geo === 'lluc'){
+    more.push([6000, 'SALT DE LA BELLA DONA']);
+    if (G.drop) grp.add(geoRock(6051, 6078, ROAD_HALF + 1.5, 7.5, 9.5), geoRock(6028, 6040, ROAD_HALF + 9, 4, 2.2));
+  }
+  (G.x && G.x.vp || []).forEach(([d, n]) => { const t = n.toUpperCase(); if (seen.has(t) || rt.marks.some(m => Math.abs(m[0] - d) < 120 || t.includes(m[1]) || m[1].includes(t)) || d > rt.len - 260) return; seen.add(t); more.push([d, t]); });
+  const gs = G.x && G.x.gs && G.x.gs[0];
+  if (gs && gs[2] > 6){                                         // benzinera: marquesina i sortidors
+    g3At(gs[0], A); const o = ROAD_HALF + 10, x = A.x + A.rx * gs[1] * o, z = A.z + A.rz * gs[1] * o, y = Math.max(A.y, g3GridH(x, z)), g = new THREE.Group(), wh = new THREE.MeshLambertMaterial({ color: 0xf4f4f0 }), or = new THREE.MeshLambertMaterial({ color: 0xe07a1f }), gr = new THREE.MeshLambertMaterial({ color: 0x9a9a96 });
+    const b = (w, h, d, m, X, Y, Z) => { const q = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); q.position.set(X, Y, Z); q.castShadow = q.receiveShadow = true; g.add(q); };
+    b(14, 3, 9, gr, 0, -1.35, 0); b(12, 0.7, 7, wh, 0, 4.9, 0); b(12.1, 0.25, 7.1, or, 0, 4.75, 0); [-4, 4].forEach(X => { b(0.35, 4.6, 0.35, wh, X, 2.4, 0); b(0.8, 1.6, 0.5, wh, X * 0.5, 0.95, 0); b(0.82, 0.35, 0.52, or, X * 0.5, 1.6, 0); });
+    g.position.set(x, y, z); g.rotation.y = Math.PI / 2 - A.h; grp.add(g);
+  }
+  rt.marks.concat(more).forEach(([d, txt]) => {
     g3At(d, A); const e = Math.round(rt.eleAt(d)), coll = /^COLL|TÚNEL/.test(txt), sg = new THREE.Group(), W = 2.6 + txt.length * 0.09;
     [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.9, 8), G3.mat.metal); p.position.set(0, 1.45, s * W * 0.38); p.castShadow = true; sg.add(p); });
     const tex = canvasTex(1024, 256, (c, w, h) => {
@@ -4634,6 +5005,7 @@ function g3Start(rt){
   VEX3 = rt.G ? 1.12 : 1.35;                                   // relleu real: gairebé sense exagerar
   G3.scene.fog.near = rt.G ? 250 : 140; G3.scene.fog.far = rt.G ? 15000 : VIEW_R * 0.93;
   if (rt.G) G3.scene.fog.color.setRGB(0.60, 0.72, 0.84, THREE.SRGBColorSpace); else G3.scene.fog.color.copy(G3.HAZE);
+  if (G3A.ready) G3.hemi.intensity = rt.G ? 1.55 : 1.25;
   G3.sky.scale.setScalar(rt.G ? 2.6 : 1); G3.camera.far = rt.G ? 26000 : 12000; G3.camera.near = rt.G ? 0.5 : 0.3; G3.camera.updateProjectionMatrix();
   // sol baix sobre la mar (reflex sobre l'aigua); si no n'hi ha, a ponent
   const az = rt.G ? 4.0 : rt.seaAz != null ? rt.seaAz : 4.2;
@@ -4654,6 +5026,7 @@ function g3Start(rt){
       const p = g3At(d, G3.tmp.a); G3.coast.push({ x: p.x, z: p.z, nx: p.rx * sea, nz: p.rz * sea }); }
     if (!G3.coast.length) G3.coast = null;
   }
+  if (rt.G) geoPlaces(rt);
   g3BuildRoad(rt); g3Fixed(rt); if (rt.G) geoMountains(rt); else g3Backdrop(rt);
   g3MakeRiders();
   G3.camInit = false; G3.vegT = 1e9; G3.lastCell = null; G3.pending = null;
@@ -4929,13 +5302,13 @@ function g3Height(x, z, out){
     dist = Math.sqrt(best); roadE = T.E[bi]; bio = rt.biomeAt(T.D[bi]);
   }
   if (rt.G){                                                    // relleu real, retallat a la carretera
-    const dem = geoDem(rt.G.dem, x, z), W = clamp(12 + Math.abs(dem - roadE) * 1.4, 12, 80), E0 = ROAD_HALF + 1.4, k = dist < 100 ? 1 - sstep(E0, E0 + W, dist) : 0;
-    let y = dem * VEX3; const far = sstep(10, 45, dist);
+    const cf = geoCliffAt(rt.G, x, z), ci = cf.inf, dem0 = geoDem(rt.G.dem, x, z) + cf.off, dem = rt.G.drop ? (rt.G.drop.w = 0, geoDrop(rt.G, x, z, dem0, roadE, rd, dist)) : dem0, dw = rt.G.drop ? rt.G.drop.w : 0, ms = geoMask(rt.G, x, z), W = clamp(12 + Math.abs(dem - roadE) * 1.4, 12, 80) * (ci && cf.t > 3 ? 0.1 : 1 - 0.86 * Math.max(ci, dw)), E0 = ROAD_HALF + 1.4, k = dist < 100 ? 1 - sstep(E0, E0 + W, dist) : 0;
+    let y = dem * VEX3; const far = sstep(10, 45, dist) * (ms === 1 || ms === 5 ? 0.15 : ms === 2 || ms === 3 ? 0.5 : 1);
     if (dem > 1.5) y += far * (fbm(x * 0.045, z * 0.045, 3) * 2.2 + Math.abs(fbm(x * 0.013 + 7, z * 0.013, 2)) * 3 - 1);
     y += (roadE * VEX3 - 0.3 - y) * k;
     if (dist < 100){                                            // talús natural: ni parets verticals ni terra damunt l'asfalt
       const o = Math.max(0, dist - E0), rough = sstep(0, 6, o) * (0.6 + fbm(x * 0.12, z * 0.12, 2) * 0.9);
-      y = clamp(y + rough * Math.min(1.6, Math.abs(y / VEX3 - roadE) * 0.25), roadE * VEX3 - 0.35 - o * 1.5, roadE * VEX3 - 0.35 + o * 1.25);
+      y = clamp(y + rough * Math.min(1.6, Math.abs(y / VEX3 - roadE) * 0.25), roadE * VEX3 - 0.35 - o * (1.5 + 9 * ci + 2 * dw), roadE * VEX3 - 0.35 + (!ci ? o * 1.25 : cf.t < 3 ? o * (1.25 - 0.8 * ci) : Math.min(o * 9, o * 1.1 + 13 * ci)));
     }
     if (y > ceil) y = ceil;
     if (out){ out.dist = dist; out.dem = dem; out.bio = roadE > 60 ? 'serra' : 'pla'; out.sea = dem < -1.5 && dist > ROAD_HALF + 4; }
@@ -5054,7 +5427,7 @@ function g3BuildRoad(rt){
     gv.setIndex(vi); gv.computeVertexNormals(); gv.computeBoundingSphere();
     if (rt.G){                                                  // la terra del voral s'esvaeix cap al color real del terreny
       const vc = new Float32Array(cnt * 18).fill(1), o = [0, 0, 0], D = [0.42, 0.36, 0.26];
-      for (let v = 0; v < cnt * 6; v += 1){ const w = [1, 0.45, 0.1, 0.1, 0.45, 1][v % 6]; geoTone(geoCol(rt.G, vp[v * 3], vp[v * 3 + 2], o)); for (let c = 0; c < 3; c++) vc[v * 3 + c] = 0.95 * (1 - w) + w * clamp(o[c] / D[c] * 0.95, 0.12, 1.2); }
+      for (let v = 0; v < cnt * 6; v += 1){ const w = [1, 0.75, 0.4, 0.4, 0.75, 1][v % 6]; geoTone(geoCol(rt.G, vp[v * 3], vp[v * 3 + 2], o)); for (let c = 0; c < 3; c++) vc[v * 3 + c] = 0.8 * (1 - w) + w * clamp(o[c] / D[c] * 0.9, 0.12, 1.1); }
       gv.setAttribute('color', new THREE.BufferAttribute(vc, 3));
       if (!G3.mat.dirtG){ G3.mat.dirtG = G3.mat.dirt.clone(); G3.mat.dirtG.vertexColors = true; G3.mat.dirtG.color.setRGB(0.86, 0.86, 0.84); }
     }
@@ -5086,16 +5459,18 @@ function g3RoadProps(rt, d0, d1, grp){
       const at = off => [A.x + A.rx * side * off, A.z + A.rz * side * off];
       const clr = side > 0 ? S.clrR[k] : S.clrL[k];
       let drop = 0; if (rt.G){ const [x, z] = at(16); drop = A.y - g3Height(x, z); }
-      const railHere = rt.G ? drop > 3.5 && hash(Math.floor(n * DS / 240) * 3 + side) < 0.35 : side === sea || ((bio === 'serra' || bio === 'pinar') && hash(Math.floor(n * DS / 300) * 3 + side) < 0.5);
+      const real = rt.G && rt.G.force && rt.G.force.some(f => f[0] === side && d >= f[1] && d <= f[2]), hang = rt.G && geoCliffAt(rt.G, ...at(ROAD_HALF + 3)).inf > 0.8 && drop < 0;
+      if (hang) continue;                                       // paret de roca a tocar: ni mur ni barana
+      const railHere = real ? false : rt.G ? drop > 3.5 && hash(Math.floor(n * DS / 240) * 3 + side) < 0.35 : side === sea || ((bio === 'serra' || bio === 'pinar') && hash(Math.floor(n * DS / 300) * 3 + side) < 0.5);
       if (railHere){ // bionda metàl·lica (sempre a la banda de la mar)
         const [x, z] = at(ROAD_HALF + 1.0);
         if (clr < ROAD_HALF * 2 + 1.5 || !free(x, z)) continue;
         rails.push({ g: box, m: M4(x, A.y + 0.7, z, 0, rot, pit, LS + 0.05, 0.12, 0.07) }, { g: box, m: M4(x, A.y + 0.53, z, 0, rot, pit, LS + 0.05, 0.12, 0.07) }, { g: box, m: M4(x, A.y + 0.615, z, 0, rot, pit, LS + 0.05, 0.1, 0.03) });
         if (n % 2 === 0) rails.push({ g: box, m: M4(x, A.y + 0.3, z, 0, rot, 0, 0.1, 0.8, 0.1) });
-      } else if (rt.G ? hash(Math.floor(n * DS / 160) * 2 + side) < (drop > 2.5 ? 0.8 : bio === 'pla' ? 0.6 : 0.35) : side !== sea && hash(Math.floor(n * DS / 160) * 2 + side) < (bio === 'pla' ? 0.55 : 0.3)){
+      } else if (real || rt.G ? real || hash(Math.floor(n * DS / 160) * 2 + side) < (drop > 2.5 ? 0.8 : bio === 'pla' ? 0.6 : 0.35) : side !== sea && hash(Math.floor(n * DS / 160) * 2 + side) < (bio === 'pla' ? 0.55 : 0.3)){
         const [x, z] = at(ROAD_HALF + 1.6);
         if (clr < ROAD_HALF * 2 + 2.5 || !free(x, z) || !free(x + A.fx * DS / 2, z + A.fz * DS / 2) || !free(x - A.fx * DS / 2, z - A.fz * DS / 2)) continue;
-        walls.push({ g: box, m: M4(x, A.y + 0.22, z, 0, rot, pit, LS + 0.08, 1.04, 0.5) });
+        walls.push({ g: G3.geo.wallBox || (G3.geo.wallBox = g3WallBox()), m: M4(x, A.y + 0.22, z, 0, rot, pit, LS + 0.08, 1.04, 0.5) });
         for (let c = 0; c < 7; c++){ const t = (c + 0.5) / 7 - 0.5, h = hash(n * 7 + c + side * 0.37), o = G3.geo.cap || (G3.geo.cap = g3CapStone());   // pedres de coronament
           caps.push({ g: o, m: M4(x + A.fx * t * DS, A.y + 0.74 + Math.tan(pit) * t * DS, z + A.fz * t * DS, h * 0.25, rot + h * 6.3, h * 0.2, 0.38 + h * 0.12, 0.13 + h * 0.07, 0.3 + 0.1 * h), c: [0.5 + 0.2 * h, 0.47 + 0.19 * h, 0.42 + 0.15 * h] }); }
       } else if (n % 6 === 0){
@@ -5261,6 +5636,7 @@ function g3BuildChunk(ix, iz){
       let rk = clamp((slope - 0.55) * 1.8, 0, 1); rk = Math.max(rk, cv === 1 ? 0 : clamp(grey * 1.3 - 0.2 + nz2 * 0.8, 0, 0.9) * (cv === 4 || cv === 5 ? 0.2 : 1));
       const so = sea || cv === 4 || cv === 5 ? 0.85 : cv === 1 ? 0.5 : clamp(0.25 + nz1, 0, 0.6), w = 1 - sstep(ROAD_HALF + 1, ROAD_HALF + 3.5, dist);
       const R3 = [0.56, 0.54, 0.5]; for (let q = 0; q < 3; q++) o[q] = (o[q] + (R3[q] - o[q]) * rk * 0.75) * (1 - w * 0.5) + TCOL.verge[q] * 0.6 * w * 0.5;
+      const ms = geoMask(G, x, z); if (ms === 1) for (let q = 0; q < 3; q++) o[q] = o[q] * 0.4 + 0.1; else if (ms === 4){ o[0] = 0.05; o[1] = 0.32; o[2] = 0.42; } else if (ms === 3){ o[0] = o[0] * 0.6 + 0.15; o[1] = o[1] * 0.6 + 0.09; o[2] = o[2] * 0.6 + 0.045; }
       SPL[k*3] = Math.max(so, w * 0.7); SPL[k*3+1] = rk * (1 - w * 0.6);
       C[k*3] = o[0] * v; C[k*3+1] = o[1] * v; C[k*3+2] = o[2] * v; continue;
     }
@@ -5277,14 +5653,20 @@ function g3BuildChunk(ix, iz){
   // vegetació del chunk (dades; es dibuixa amb les InstancedMesh globals segons la distància)
   const T = [], put = (sp, x, z, s, ry, tone) => T.push(x, g3HB(x, z, x0, z0, S, HB, NB), z, s, ry, sp, tone);
   const GG = G3.rt.G;
+  if (GG && GG.x){
+    (GG.tr.get(ix * 10007 + iz) || []).forEach(([x, z]) => { if (g3RoadDist(x, z) > ROAD_HALF + 1.2) put(hash(x) < 0.5 ? 0 : 4, x, z, 0.75 + 0.4 * hash(z), x % 6.3, 0.9); });   // arbres del mapa
+    (GG.big && GG.big.get(ix * 10007 + iz) || []).forEach(([x, z, k]) => { put(2, x, z, k, x, 1); T[T.length - 6] -= 0.35 * k; });
+  }
   if (GG){
     const ST = 7;
     for (let z = z0 + ST / 2; z < z0 + CH; z += ST) for (let x = x0 + ST / 2; x < x0 + CH; x += ST){
       const gx = Math.round(x / ST), gz = Math.round(z / ST), a = h2(gx * 7.1, gz * 13.3), b = h2(gx * 3.7, -gz * 5.9), t = h2(gx * 1.3, gz * 9.7);
       const px = x + (b - 0.5) * ST * 0.95, pz = z + (h2(gx + 1.7, gz * 1.3) - 0.5) * ST * 0.95, cv = geoCov(GG, px, pz); if (cv === 7) continue;
-      const kb = (Math.round((pz - z0) / S) + 1) * NB + Math.round((px - x0) / S) + 1, dist = IB.d[kb];
+      const kb = (Math.round((pz - z0) / S) + 1) * NB + Math.round((px - x0) / S) + 1, dist = IB.d[kb], ms = geoMask(GG, px, pz);
+      if (ms === 3){ if (geoMask(GG, x, z) === 3 && a < 0.86 && (dist > 14 || g3RoadDist(x, z) > ROAD_HALF + 3.4)) put(3, x + (b - 0.5), z + (t - 0.5), 0.85 + b * 0.35, a * 40, 0.8 + 0.3 * t); continue; }   // olivar: en files
+      if (ms) continue;
       if (IB.s[kb] || dist < ROAD_HALF + 14 && g3RoadDist(px, pz) < ROAD_HALF + 3.2) continue;
-      const e = HB[kb] / VEX3, slope = Math.hypot(HB[kb + 1] - HB[kb - 1], HB[kb + NB] - HB[kb - NB]) / (2 * S), n = fbm(px * 0.004 + 3, pz * 0.004, 2), ry = a * 40, tone = 0.72 + 0.4 * t, s = 0.75 + b * 0.55;
+      const e = HB[kb] / VEX3, slope = Math.hypot(HB[kb + 1] - HB[kb - 1], HB[kb + NB] - HB[kb - NB]) / (2 * S), n = fbm(px * 0.004 + 3, pz * 0.004, 2), ry = a * 40, tone = (0.72 + 0.4 * t) * clamp(0.5 + 0.95 * ((HB[kb - 1] - HB[kb + 1]) * G3.sunDir.x + 2 * S * G3.sunDir.y + (HB[kb - NB] - HB[kb + NB]) * G3.sunDir.z) / (2 * S * Math.hypot(1, slope)), 0.48, 1.12), s = 0.75 + b * 0.55;
       // d: densitat de cada classe · 0 pi 1 mata 2 roca 3 olivera 4 garrover/alzina 5 xiprer 6 margalló 7 herba (càrritx)
       let sp = -1, k = s;
       if (cv === 1){ if (a < (slope > 1 ? 0.35 : 0.68)){ const oak = clamp((e - 320) / 250 + n * 1.6 + 0.25, 0.05, 0.92);
@@ -5294,6 +5676,8 @@ function g3BuildChunk(ix, iz){
       else if (cv === 5){ if (a < 0.16){ sp = t < 0.36 ? 0 : t < 0.41 ? 5 : t < 0.7 ? 3 : t < 0.85 ? 6 : 1; k = sp === 5 ? s * 0.65 : s; } }
       else if (cv === 6){ if (a < 0.2) sp = t < 0.75 ? 2 : 1; }
       else if (a < 0.4){ sp = t < 0.42 ? 1 : t < 0.68 ? 2 : t < 0.78 ? 0 : t < 0.9 ? 6 : 3; k = sp === 2 ? 0.35 + b * 1.1 : sp === 0 ? s * 0.75 : s; }
+      if (cv !== 5 && cv !== 4 && dist > 9 && h2(gx * 5.3, gz * 2.9) < (slope > 0.55 ? 0.16 : 0.03) * (cv === 1 ? 0.5 : 1.3) + Math.max(0, n) * 0.12){   // aflorament
+        const kr = 1.2 + 3 * t * t; put(2, px + 1.5, pz - 1.2, kr, a * 90, tone * 1.1); T[T.length - 6] -= (0.25 + Math.min(0.6, slope * 0.5)) * kr; }
       if (sp >= 0){ put(sp, px, pz, k, ry, tone); if (sp === 2) T[T.length - 6] -= Math.min(0.7, slope * 0.75) * k; }
     }
   } else {
@@ -5331,7 +5715,10 @@ function g3BuildChunk(ix, iz){
   // cases de pagès i molins (pocs per chunk)
   const hh = h2(ix * 17.3, iz * 29.1);
   if (GG){
-    const L = GG.bc.get(ix * 10007 + iz); if (L){ ch.props = geoTown(GG, L, (x, z) => g3HB(x, z, x0, z0, S, HB, NB)); if (ch.props) G3.scene.add(ch.props); }
+    const key = ix * 10007 + iz, L = GG.bc.get(key), grp = new THREE.Group();
+    if (L){ const tw = geoTown(GG, L, (x, z) => g3HB(x, z, x0, z0, S, HB, NB)); if (tw) grp.add(tw); }
+    if (GG.x) geoMap(GG, key, grp);
+    if (grp.children.length){ ch.props = grp; G3.scene.add(grp); }
   } else if (hh < 0.5){
     const px = x0 + CH * (0.2 + 0.6 * h2(ix, iz * 3)), pz = z0 + CH * (0.2 + 0.6 * h2(ix * 5, iz));
     const kb = (Math.round((pz - z0) / S) + 1) * NB + Math.round((px - x0) / S) + 1;
@@ -5374,7 +5761,7 @@ function g3UpdateChunks(px, pz, budget){
   if (G3.pending && !G3.pending.length) G3.pending = null;
 }
 /* omple les InstancedMesh de vegetació: chunks dins el camp de visió, nivell de detall per distància */
-function g3UpdateVeg(camX, camZ){
+function g3UpdateVeg(camX, camZ, all){
   const V = G3.veg, SP = G3.SPECIES, rt = G3.rt;
   const cnt = G3.vegCnt || (G3.vegCnt = SP.map(() => [0, 0, 0]));
   for (let s = 0; s < SP.length; s++) cnt[s][0] = cnt[s][1] = cnt[s][2] = 0;
@@ -5383,12 +5770,12 @@ function g3UpdateVeg(camX, camZ){
   const sph = G3.tmpSphere || (G3.tmpSphere = new THREE.Sphere());
   G3.chunks.forEach(ch => {
     sph.center.set(ch.cx, ch.sphere.center.y, ch.cz); sph.radius = ch.sphere.radius + 12;
-    if (!G3.frustum.intersectsSphere(sph)) return;
+    if (!all && !G3.frustum.intersectsSphere(sph)) return;
     const T = ch.trees;
     for (let q = 0; q < T.length; q += 7){
       const x = T[q], z = T[q + 2], sp = T[q + 5], dx = x - camX, dz = z - camZ, d2 = dx * dx + dz * dz;
       let lod = d2 < LOD0 * LOD0 ? 0 : d2 < LOD1 * LOD1 ? 1 : d2 < LOD2 * LOD2 ? 2 : 3;
-      if (sp === 7){ if (d2 > 45 * 45) continue; lod = 0; }
+      if (sp === 7){ if (all || d2 > 45 * 45) continue; lod = 0; } else if (all) lod = d2 < 120 * 120 ? 1 : 2;
       if (lod === 3) continue;
       let im = V[SP[sp]][lod];
       if (!im){ if (lod === 2) continue; im = V[SP[sp]][1]; lod = 1; if (!im) continue; }
@@ -5398,7 +5785,7 @@ function g3UpdateVeg(camX, camZ){
       const sy = s * (0.9 + (ry % 0.3));
       e[o] = cs; e[o+1] = 0; e[o+2] = -sn; e[o+3] = 0; e[o+4] = 0; e[o+5] = sy; e[o+6] = 0; e[o+7] = 0;
       e[o+8] = sn; e[o+9] = 0; e[o+10] = cs; e[o+11] = 0; e[o+12] = x; e[o+13] = T[q + 1]; e[o+14] = z; e[o+15] = 1;
-      const t = sp === 2 && rt.G ? T[q + 6] * 1.9 : T[q + 6], ca = im.instanceColor.array; const gr = sp === 7 && rt.G; ca[i*3] = gr ? t * 0.72 : t; ca[i*3+1] = gr ? t * 0.8 : t; ca[i*3+2] = gr ? t * 0.62 : t;
+      const t = sp === 2 && rt.G ? T[q + 6] * 1.9 : T[q + 6], ca = im.instanceColor.array; const gr = sp === 7 && rt.G; ca[i*3] = gr ? t * 0.42 : t; ca[i*3+1] = gr ? t * 0.5 : t; ca[i*3+2] = gr ? t * 0.36 : t;
     }
   });
   for (let s = 0; s < SP.length; s++) for (let l = 0; l < 3; l++){
@@ -5745,7 +6132,8 @@ function g3Draw(dt){
   C.updateMatrixWorld();
 
   // sol: la zona d'ombres (56 m) segueix el ciclista, ajustada als texels per evitar parpelleig
-  const tx = 56 / 1024, sx = Math.round(me.x / tx) * tx, sz = Math.round(me.z / tx) * tx;
+  g3FarShadow(me); g3Grass(rt, sNow); G3U.wT.value = tSec % 10000;
+  const tx = 2 * G3.shW / G3.shM * 4, sx = Math.round(me.x / tx) * tx, sz = Math.round(me.z / tx) * tx;
   G3.sun.position.set(sx + G3.sunDir.x * 120, me.y + G3.sunDir.y * 120, sz + G3.sunDir.z * 120);
   G3.sun.target.position.set(sx, me.y, sz); G3.sun.target.updateMatrixWorld();
   G3.sky.position.copy(C.position);
@@ -5778,6 +6166,7 @@ function g3Overlay(tSec){
   }
   tags.length = n; tags.sort((a, b) => a.dz - b.dz);
   const placed = G3.placed || (G3.placed = []); placed.length = 0;
+  geoPeaks(c, W, H, RV.dpr);
   for (let q = 0; q < n; q++){
     const t = tags[q], o = t.r.o, s = RV.f / Math.max(2, t.dz) * 0.95;
     const cand = o.bot && (o.bot === R.draftCand || o.bot === R.draftTarget);
