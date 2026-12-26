@@ -1,4 +1,4 @@
-# PainCave ERG · v6
+# PainCave ERG · v7
 
 App web per al rodet **Wahoo Kickr Core** (mode ERG i rutes simulades) amb el pols del **Garmin**.
 Funciona a Chrome (Android i Windows) per Bluetooth. Aquesta carpeta és l'app sencera:
@@ -10,7 +10,7 @@ Funciona a Chrome (Android i Windows) per Bluetooth. Aquesta carpeta és l'app s
 | `icon-*.png` | icones de l'app |
 | `assets/` | models 3D, textures i cel fets amb Blender (l'app els carrega quan s'obre des del web) |
 | `blender/` | els programes que generen `assets/` (no calen per fer servir l'app) |
-| `versions/` | **còpia de cada versió anterior** de l'app (`versions/v5/index.html` és la v5 sencera) |
+| `versions/` | **còpia de cada versió anterior** de l'app (`versions/v6/index.html` és la v6 sencera) |
 | `roads/` | els programes que generen les carreteres reals (no calen per fer servir l'app) |
 
 ---
@@ -72,7 +72,19 @@ Les preferències de pantalla (2D/3D, càmera, so, zoom del mapa) són de cada d
 
 ---
 
-## 3. Novetats de la versió 6
+## 3. Novetats de la versió 7
+
+Els llocs coneguts de les altres quatre carreteres, refets amb les plantes reals del mapa:
+
+- **Sa Calobra**: el port amb l'aparcament i els restaurants, el **pas estret entre les dues penyes**, el pont d'arc i el bar del **nus de sa Corbata**, i la
+  trinxera de roca del **coll dels Reis**.
+- **Puig Major**: el **mirador de ses Barques**, el túnel curt de roca i la **boca del túnel de Monnàber**, on ara acaba la ruta.
+- **Formentor**: el carrer del Port de Pollença, el **mirador des Colomer** amb l'illot, el **túnel** del Fumat (195 m) i el **far** amb la terrassa.
+- **Badia de Pollença**: moll amb barques, platja i passeig amb palmeres, pont de s'Albufereta, i arribada davant la **porta de Mallorca** i la murada d'Alcúdia.
+- La vorera de la mar, les platges, els molls, els aparcaments i les murades surten d'OpenStreetMap; façanes, alçades i colors són aproximats.
+- **Còpia de la versió anterior**: `versions/v6/index.html` (a la web: `…/paincave/versions/v6/`).
+
+### Novetats de la versió 6
 
 - **Es Salt de la Bella Dona**, a Caimari – Lluc: la bretxa entre penyes, el muret i el precipici cap al torrent de Comafreda.
 - **Coll de sa Batalla**: esplanada amb la benzinera, el bar amb terrassa i bicis, l'aparcament i la cruïlla amb la Ma-10.
