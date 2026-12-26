@@ -72,6 +72,6 @@ def stone(W=1024, H=256, seed=4):
 
 if __name__ == '__main__':
     leaves(); stone(); 
-    import json; p = os.path.join(A, 'g3.json'); m = json.load(open(p)); m['v'] += 1; m['tex'] = [t for t in m['tex'] if t != 'impostors']
+    import json; p = os.path.join(A, 'g3.json'); m = json.load(open(p)); m['v'] += 1; m['tex'] = [t for t in m['tex'] if t not in ('impostors', 'cliff')] + ['cliff']   # cliff.webp: blender/cliff.py
     json.dump(m, open(p, 'w'), separators=(',', ':'))
     if os.path.exists(os.path.join(A, 'impostors.webp')): os.remove(os.path.join(A, 'impostors.webp'))
