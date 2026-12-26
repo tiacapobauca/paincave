@@ -20,3 +20,7 @@ penyals i del muret és d'OpenStreetMap, el desnivell del Copernicus DEM i l'asp
 **Coll de sa Batalla i Lluc** (`8_llocs.py`, `geoLlocs` a `index.html`): plantes d'edificis, places i carrers d'OpenStreetMap. Les alçades, les façanes
 i els jardins són una interpretació a partir de descripcions escrites (tres pisos, Porxets amb pilars i barana de fusta, abeurador en estrella de 1589,
 façana de la basílica amb rosassa i rellotge). Ordre: `8_llocs.py ruta`, `7_elements.py lluc`, `8_llocs.py edificis`.
+
+**Llocs de les altres quatre rutes** (`9_llocs.py`, `geoSites` a `index.html`): edificis, aparcaments, molls, platges, vorera de la mar, túnels i murada
+d'Alcúdia d'OpenStreetMap; alçades, façanes, roques i colors són una interpretació. La forma des Colomer i l'altura de la roca del pas de sa Calobra són
+aproximades (el model d'altituds no les recull). Ordre: `9_llocs.py ruta`, `7_elements.py calobra puigmajor formentor pollenca`, `9_llocs.py dades`.

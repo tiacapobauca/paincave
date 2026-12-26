@@ -2,7 +2,7 @@
    L'app funciona sense connexió: es guarda una còpia de cada fitxer propi.
    Sempre prova primer la xarxa (així, quan publiques una versió nova, es fa servir de seguida)
    i només si no n'hi ha fa servir la còpia. Les fonts de Google es guarden en memòria cau. */
-const CACHE = 'paincave-v6';
+const CACHE = 'paincave-v7';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './assets/g3.json', './assets/g3.bin', './assets/hero.webp',
   ...['sky', 'leaves', 'road', 'roadN', 'ground', 'groundN', 'dirt', 'dirtN', 'stone', 'stoneN', 'tgrass', 'tsoil', 'trock', 'cliff'].map(k => './assets/' + k + '.webp'),
