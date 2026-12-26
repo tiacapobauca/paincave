@@ -1,2 +1,5 @@
 blender/out/
 __pycache__/
+*.parquet
+*.npz
+roads/idx.json

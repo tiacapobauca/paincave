@@ -16,3 +16,7 @@ exacta pot diferir (al coll dels Reis dóna uns 717 m i les guies en diuen 670�
 
 **Es Salt de la Bella Dona** (Caimari – Lluc, m 6.000–6.220) està dibuixat a mà a `geoPlaces` i `geoDrop` (`index.html`): la posició dels
 penyals i del muret és d'OpenStreetMap, el desnivell del Copernicus DEM i l'aspecte de descripcions escrites. No s'ha fet servir cap foto ni Street View.
+
+**Coll de sa Batalla i Lluc** (`8_llocs.py`, `geoLlocs` a `index.html`): plantes d'edificis, places i carrers d'OpenStreetMap. Les alçades, les façanes
+i els jardins són una interpretació a partir de descripcions escrites (tres pisos, Porxets amb pilars i barana de fusta, abeurador en estrella de 1589,
+façana de la basílica amb rosassa i rellotge). Ordre: `8_llocs.py ruta`, `7_elements.py lluc`, `8_llocs.py edificis`.

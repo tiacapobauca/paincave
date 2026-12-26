@@ -75,6 +75,9 @@ Les preferències de pantalla (2D/3D, càmera, so, zoom del mapa) són de cada d
 ## 3. Novetats de la versió 6
 
 - **Es Salt de la Bella Dona**, a Caimari – Lluc: la bretxa entre penyes, el muret i el precipici cap al torrent de Comafreda.
+- **Coll de sa Batalla**: esplanada amb la benzinera, el bar amb terrassa i bicis, l'aparcament i la cruïlla amb la Ma-10.
+- **Santuari de Lluc**: la ruta ara acaba dins la **plaça dels Pelegrins**, davant el monestir, amb els Porxets, l'abeurador, la basílica i la creu
+  del Pujol dels Misteris. Les plantes dels edificis són les reals del mapa; façanes i alçades són aproximades.
 - **Elements reals del mapa** a les cinc carreteres: penyals, marges de paret seca, carrers i camins, olivars, arbres, pals i la benzinera del coll de sa Batalla.
 - **Noms dels cims** que tens al davant, amb l'altitud, i rètols als miradors.
 - **Més realisme**: ombres a tot el paisatge, herba espessa que es mou amb el vent, roca i penyals amb relleu, asfalt gastat i arbres més plens.
